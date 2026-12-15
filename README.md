@@ -1,7 +1,7 @@
 <a href="https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/"><img src="docs/readme/hero.svg" width="100%" alt="Yearbook 2026. Class 2022, the graduates of IIT Bhubaneswar"></a>
 
 <p align="center">
-  <b>The B.Tech yearbook of IIT Bhubaneswar's Class of 2022, bound as a website.</b><br>
+  <b>The B.Tech and Dual Degree yearbook of IIT Bhubaneswar's Class of 2022, bound as a website.</b><br>
   <sub>A leather book that rises out of the mist, opens on a click, and turns its pages like paper.</sub>
 </p>
 
@@ -31,7 +31,7 @@
 
 <img src="docs/readme/chapter-02.svg" width="100%" alt="Chapter 02: Seven chapters">
 
-<img src="docs/readme/chapters.svg" width="100%" alt="The seven B.Tech chapters: CSE, ECE, EE, SECS, ME, Civil, MME">
+<img src="docs/readme/chapters.svg" width="100%" alt="The seven chapters: CSE, ECE, EE, SECS, ME, Civil, MME">
 
 <p align="center">
   <img src="docs/readme/page1.webp" width="49%" alt="Page one: Class of 2022 on cream paper, beside the Yearbook 2026 endpaper">
@@ -70,7 +70,7 @@
 | **The footer** | Open Peeps (CC0, Pablo Stanley) walking past, stepped by the same Rust core and drawn on a canvas, only while it is on screen. |
 | **Speed** | The 3D scene renders only while something moves and steps its resolution down if frames run long; it stops entirely while you read. Under the open book nothing else is drawn. |
 | **Safety** | Fully static. A strict Content Security Policy, no outside requests (every file comes from this site), every student field escaped before it reaches the page, and CODEOWNERS on every file. |
-| **Data** | B.Tech students only, straight from the printed yearbook (`public/data/students.json`). There is no form: to fix a page, edit that file. |
+| **Data** | B.Tech and Dual Degree students, straight from the printed yearbook (`public/data/students.json`). There is no form: to fix a page, edit that file. |
 
 <br>
 

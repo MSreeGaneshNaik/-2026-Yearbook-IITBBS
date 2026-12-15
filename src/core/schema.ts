@@ -14,7 +14,7 @@ export interface Student {
   page?: number;
   name: string;
   nickname: string;
-  /** Always "B.Tech": the yearbook covers B.Tech students only. */
+  /** "B.Tech" or "Dual Degree" (PROGRAMS). */
   program: string;
   /** Canonical branch, used for grouping and ordering. */
   branch: string;
@@ -56,10 +56,10 @@ export const VISIBLE_ANSWERS: readonly AnswerKey[] = [
   "best_about_batch", "funny_moment", "partners_in_crime",
 ];
 
-/** The one program in the yearbook. */
-export const PROGRAM = "B.Tech";
+/** The programs in the yearbook, in the order a chapter lists them. M.Tech, M.Sc and Ph.D are not in it. */
+export const PROGRAMS: readonly string[] = ["B.Tech", "Dual Degree"];
 
-/** B.Tech branches, in the order the directory lists them. */
+/** Branches, in the order the directory lists them. */
 export const BRANCH_ORDER: readonly string[] = [
   "Computer Science", "Electronics and Communication", "Electrical", "Electrical and Computer Sciences",
   "Mechanical", "Civil and Infrastructure", "Metallurgy and Materials", "Other",
@@ -78,7 +78,8 @@ export function canonicalBranch(d: string): string {
   return "Other";
 }
 
-/** True only for B.Tech. Dual Degree, M.Tech, M.Sc and Ph.D are not in the yearbook. */
-export function isBTech(p: unknown): boolean {
-  return String(p ?? "").toUpperCase().replace(/[^A-Z]/g, "") === "BTECH";
+/** The program as PROGRAMS spells it, or null for a program the yearbook leaves out (M.Tech, M.Sc, Ph.D, ...). */
+export function programOf(p: unknown): string | null {
+  const key = (v: unknown) => String(v ?? "").toUpperCase().replace(/[^A-Z]/g, "");
+  return PROGRAMS.find((q) => key(q) === key(p)) ?? null;
 }

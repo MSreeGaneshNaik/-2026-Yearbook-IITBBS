@@ -1,6 +1,6 @@
 // Reads the bundled printed-book snapshot (public/data/students.json) into clean Student records.
 import { clean } from "./sanitize";
-import { canonicalBranch, isBTech, PROGRAM, VISIBLE_ANSWERS, type Net, type Student } from "./schema";
+import { canonicalBranch, programOf, VISIBLE_ANSWERS, type Net, type Student } from "./schema";
 
 const ID = /^[a-z0-9][a-z0-9-]{0,80}$/;
 const PHOTO = /^faces\/[a-z0-9-]{1,40}\.(?:webp|jpg|png)$/;
@@ -18,7 +18,7 @@ const NET: Record<Net, RegExp> = {
 const strict = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v) ? v : undefined);
 
 /**
- * Keeps only well-formed B.Tech records. Every other program is dropped here, so a stray record in the
+ * Keeps only well-formed B.Tech and Dual Degree records. Every other program is dropped here, so a stray record in the
  * file can never reach a page, the directory or search. Text is bounded and stripped of control characters;
  * ids and photo paths must match a strict pattern, so a bad record can't inject a route or an outside url.
  */
@@ -27,7 +27,8 @@ export function fromSnapshot(raw: unknown): Student[] {
   const seen = new Set<string>();
   const out: Student[] = [];
   for (const r of raw as Record<string, unknown>[]) {
-    if (!r || typeof r !== "object" || !isBTech(r.program)) continue;
+    const program = r && typeof r === "object" ? programOf(r.program) : null;
+    if (!program) continue;
     const id = String(r.id ?? "");
     const name = clean(r.name, 80);
     if (!ID.test(id) || !name || seen.has(id)) continue;
@@ -36,7 +37,7 @@ export function fromSnapshot(raw: unknown): Student[] {
     const dept = clean(r.dept ?? r.branch, 80);
     const photo = typeof r.photo === "string" && PHOTO.test(r.photo) ? r.photo : null;
     out.push({
-      id, name, nickname: clean(r.nickname, 60), program: PROGRAM,
+      id, name, nickname: clean(r.nickname, 60), program,
       branch: canonicalBranch(clean(r.branch, 80) || dept), dept: dept || undefined,
       page: Number.isInteger(r.page) ? (r.page as number) : undefined, photo,
       roll: strict(r.roll, ROLL), birthday: clean(r.birthday, 24) || undefined, passport: strict(r.passport, PHOTO),

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   clean, fromSnapshot, compareStudents, groupByBranch, createIndex, buildYearbook, loadYearbook,
-  canonicalBranch, isBTech, type Student,
+  canonicalBranch, programOf, PROGRAMS, type Student,
 } from "../src/core";
 import { bookFrom, branchOf, render } from "../src/pages";
 import { fold, mul } from "../src/flip";
@@ -24,24 +24,25 @@ test("clean: strips control, zero-width and bidi characters, keeps emoji whole",
   assert.equal(clean(null, 5), "");
 });
 
-// ---------- B.Tech only ----------
-test("program: only B.Tech is in the yearbook", () => {
-  for (const p of ["B.Tech", "b tech", "BTECH", "B. Tech."]) assert.equal(isBTech(p), true, p);
-  for (const p of ["Dual Degree", "M.Tech", "M.Sc", "Ph.D", "IDD", "B.Tech + M.Tech", "", null]) assert.equal(isBTech(p), false, String(p));
+// ---------- B.Tech and Dual Degree only ----------
+test("program: only B.Tech and Dual Degree are in the yearbook", () => {
+  for (const p of ["B.Tech", "b tech", "BTECH", "B. Tech."]) assert.equal(programOf(p), "B.Tech", p);
+  for (const p of ["Dual Degree", "dual degree", "Dual-Degree"]) assert.equal(programOf(p), "Dual Degree", p);
+  for (const p of ["M.Tech", "M.Sc", "Ph.D", "IDD", "B.Tech + M.Tech", "", null]) assert.equal(programOf(p), null, String(p));
 });
 
 test("snapshot: every other program is dropped, so it never reaches a page, the directory or search", () => {
-  const list = fromSnapshot([rec({ id: "a" }), rec({ id: "b", program: "M.Tech" }), rec({ id: "c", program: "Dual Degree" }), rec({ id: "d", program: "M.Sc" })]);
-  assert.deepEqual(list.map((s) => s.id), ["a"]);
+  const list = fromSnapshot([rec({ id: "a" }), rec({ id: "b", program: "M.Tech" }), rec({ id: "c", program: "dual degree" }), rec({ id: "d", program: "M.Sc" })]);
+  assert.deepEqual(list.map((s) => [s.id, s.program]), [["a", "B.Tech"], ["c", "Dual Degree"]]);
   const yb = buildYearbook([rec({ id: "a" }), rec({ id: "b", name: "Hidden Mtech", program: "M.Tech" })]);
   assert.equal(yb.search.find("mtech").length, 0);
   assert.deepEqual(yb.groups.flatMap((g) => g.students.map((s) => s.id)), ["a"]);
 });
 
-test("the shipped data file is B.Tech only, well formed, and every photo exists", () => {
+test("the shipped data file is B.Tech and Dual Degree only, well formed, and every photo exists", () => {
   const raw = JSON.parse(readFileSync("public/data/students.json", "utf8")) as Record<string, unknown>[];
   assert.ok(raw.length > 0);
-  assert.ok(raw.every((r) => r.program === "B.Tech"), "a non-B.Tech record is in students.json");
+  assert.ok(raw.every((r) => PROGRAMS.includes(String(r.program))), "an M.Tech/M.Sc/other record is in students.json");
   const list = fromSnapshot(raw);
   assert.equal(list.length, raw.length, "a record was rejected as malformed");
   // photos are optional (blank until a student sends theirs), but every one that is named must ship
@@ -114,14 +115,15 @@ test("search: names first, then answers; hidden answers are not searchable", () 
 });
 
 // ---------- loader ----------
-test("loader: reads the bundled file from its own origin, sorted, B.Tech only", async () => {
+test("loader: reads the bundled file from its own origin, sorted, B.Tech and Dual Degree only", async () => {
   const calls: [string, RequestInit | undefined][] = [];
   const f = async (url: string, init?: RequestInit) => {
     calls.push([url, init]);
-    return new Response(JSON.stringify([rec({ id: "z", name: "Zoe", branch: "Mechanical" }), rec({ id: "a", name: "Ann" }), rec({ id: "m", program: "M.Tech" })]));
+    return new Response(JSON.stringify([rec({ id: "z", name: "Zoe", branch: "Mechanical" }), rec({ id: "d", name: "Abe", program: "Dual Degree" }), rec({ id: "a", name: "Ann" }), rec({ id: "m", program: "M.Tech" })]));
   };
   const yb = await loadYearbook("/data/students.json", f);
-  assert.deepEqual(yb.students.map((s) => s.id), ["a", "z"]);
+  // within a branch B.Tech comes before Dual Degree, whatever the names
+  assert.deepEqual(yb.students.map((s) => s.id), ["a", "d", "z"]);
   assert.equal(calls.length, 1); assert.equal(calls[0][1]?.credentials, "same-origin");
   await assert.rejects(loadYearbook("/x", async () => new Response("", { status: 404 })), /snapshot 404/);
 });
@@ -137,6 +139,20 @@ test("book: chapters run CSE first, and every portrait sits on a left page facin
     const next = book.pages[i + 1];
     assert.ok(next.t === "ans" && next.s === p.s);
   });
+});
+
+test("book: a chapter lists B.Tech first, then Dual Degree under its own heading, and every profile says its program", () => {
+  const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
+  const book = bookFrom(yb.groups);
+  for (const [g, n] of book.start) {
+    const progs = g.students.map((s) => s.program);
+    assert.deepEqual(progs, [...progs].sort((a, b) => Number(a !== "B.Tech") - Number(b !== "B.Tech")), `${g.branch} mixes programs`);
+    const roster = render(book, n + 1, yb.students), seps = roster.split('class="sep"').length - 1;
+    assert.equal(seps, progs.includes("B.Tech") && progs.includes("Dual Degree") ? 1 : 0, g.branch);
+  }
+  const dd = yb.students.find((s) => s.program === "Dual Degree")!;
+  assert.equal(yb.search.find("dual degree", 999).length, yb.students.filter((s) => s.program === "Dual Degree").length);
+  assert.match(render(book, book.at.get(dd.id)! + 1, yb.students), /Dual Degree · /);
 });
 
 test("pages: nothing inside a page reuses a page-type class (a .toc list once stretched the whole Contents page)", () => {
@@ -177,8 +193,11 @@ test("moments: only real photos can expand; a profile with none shows still plac
   assert.ok(empty.includes('class="gal bare"') && !empty.includes("tabindex") && !empty.includes("<img"));
 });
 
-test("data: no answer still carries a printed question glued in by the OCR", () => {
+test("data: no answer carries a printed question glued in by the OCR, and no text carries an email address", () => {
   for (const s of JSON.parse(readFileSync("public/data/students.json", "utf8")))
-    for (const [k, v] of Object.entries(s.answers ?? {}))
-      assert.ok(!/what will you miss the most|most precious memory\?|one life lesson\?/i.test(String(v)), `${s.id} ${k}`);
+    for (const [k, v] of Object.entries({ ...s.answers, name: s.name, nickname: s.nickname })) {
+      // the book's own wording of each question
+      assert.ok(!/about your college life\?|about your batch\?|in college life\?|before and after college\?|comrade section|life lessons you learned/i.test(String(v)), `${s.id} ${k}`);
+      assert.ok(!/\S@\S+\.\S/.test(String(v)), `${s.id} ${k} has an email address`);
+    }
 });

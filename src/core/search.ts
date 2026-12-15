@@ -15,7 +15,7 @@ const MAX_QUERY = 120, MAX_TERMS = 8;
 export function createIndex(list: Student[]): SearchIndex {
   const rows: Row[] = list.map((s) => ({
     s, name: normText(s.name), nick: normText(s.nickname || ""),
-    meta: normText(`${s.branch} ${s.dept ?? ""} ${s.roll ?? ""}`),
+    meta: normText(`${s.branch} ${s.program} ${s.dept ?? ""} ${s.roll ?? ""}`),
     answers: VISIBLE_ANSWERS.flatMap((k) => (s.answers[k] ? [normText(s.answers[k]!)] : [])),
   }));
   const score = (r: Row, terms: string[]): Hit | null => {

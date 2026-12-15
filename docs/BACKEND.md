@@ -7,7 +7,7 @@ plug into. It has no DOM code, so a design can change every visible part without
 
 ```
 Combined_YB_Final.pdf (the printed yearbook, OCR'd once)
-  └─ public/data/students.json   B.Tech students only, one record per printed page
+  └─ public/data/students.json   B.Tech and Dual Degree students, one record per printed page
        └─ public/faces/*.webp    one portrait per student
             └─ src/core          loadYearbook() → sorted list, branch groups, search index
 ```
@@ -21,7 +21,7 @@ owner can do that.
 
 | Rule | Where |
 | --- | --- |
-| The yearbook is **B.Tech only**. Any other program (Dual Degree, M.Tech, M.Sc, Ph.D) in the data file is dropped before it can reach a page, the directory or search | `schema.ts` `isBTech`, `snapshot.ts` |
+| The yearbook is **B.Tech and Dual Degree only**. Any other program (M.Tech, M.Sc, Ph.D) in the data file is dropped before it can reach a page, the directory or search | `schema.ts` `programOf`, `snapshot.ts` |
 | A record needs a lowercase slug id and a name; duplicates and malformed records are dropped | `snapshot.ts` |
 | Photos must be local `faces/…` files; any outside URL is ignored | `snapshot.ts` |
 | Text is NFC, stripped of control, zero-width and bidi-override characters, and length-capped (emoji are never cut in half) | `sanitize.ts` `clean` |
@@ -30,7 +30,7 @@ owner can do that.
 | Search covers names, nicknames, branch and the visible answers; queries are capped at 120 characters and 8 words | `search.ts` |
 | The data file must load from the site's own origin | `store.ts` `loadYearbook` |
 
-`npm test` checks every row above, and also checks the shipped `students.json`: B.Tech only, every record valid,
+`npm test` checks every row above, and also checks the shipped `students.json`: B.Tech and Dual Degree only, every record valid,
 every photo present.
 
 The UI must escape student text before it joins HTML (`esc()` in `src/pages.ts`), or set it with `textContent`.
@@ -47,7 +47,7 @@ yb.search.find("batman");                         // [{ student, score }]
 VISIBLE_ANSWERS.map((k) => SHORT[k]);             // card titles, in profile order
 ```
 
-A `Student` has `id`, `page?`, `name`, `nickname`, `program` (always `B.Tech`), `branch`, `dept?`, `photo` and
+A `Student` has `id`, `page?`, `name`, `nickname`, `program` (`B.Tech` or `Dual Degree`; a chapter lists B.Tech first), `branch`, `dept?`, `photo` and
 `answers` (visible questions only). See `src/core/schema.ts`.
 
 ## Deploy

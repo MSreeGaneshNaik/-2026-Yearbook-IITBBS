@@ -164,9 +164,11 @@ html.reading{background:#d9d5ce} /* the scrollbar gutter (scrollbar-gutter:stabl
 .hits em{flex:none;font:600 clamp(10px,2cqw,12px) var(--sans);font-style:normal;letter-spacing:.06em;color:#5f5b55;background:rgb(201 173 124 / .2);padding:.5em .9em;border-radius:999px}
 .hits span,.names span{flex:1;font:500 clamp(13px,2.9cqw,16px)/1.25 var(--sans)}
 .hits .none{padding:3cqw 2cqw;color:#8d877e}
-.names{margin-top:4cqw;columns:2;column-gap:2cqw}
-.names li{break-inside:avoid}
-.book.one .names{columns:1}
+/* a grid, not columns: a long chapter scrolls down instead of running off the page sideways */
+.names{margin-top:4cqw;display:grid;grid-template-columns:1fr 1fr;column-gap:2cqw;align-content:start}
+.names .sep{grid-column:1/-1;margin:3cqw 2cqw 1.4cqw}
+.sep h3{margin:0;font:inherit}
+.book.one .names{grid-template-columns:1fr}
 
 /* branch opener */
 .chap .cin{position:absolute;left:8cqw;right:8cqw;bottom:12cqh;display:flex;flex-direction:column}
@@ -230,7 +232,7 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
 .meta dl{flex:1;margin:0;display:grid;align-content:center}
 .meta dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;padding:1.3cqw 0;border-bottom:1px solid rgb(23 23 26 / .08)}
 .meta dl>div:last-child{border:0}
-.meta dt{font:600 clamp(9.5px,1.8cqw,11.5px)/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#8d877e;white-space:nowrap}
+.meta dt,.names .sep{font:600 clamp(9.5px,1.8cqw,11.5px)/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#8d877e;white-space:nowrap}
 .meta dd{margin:0;text-align:right;font:500 clamp(12px,2.5cqw,15px)/1.3 var(--sans)}
 .meta dd:empty::before{content:"";display:inline-block;width:11cqw;border-bottom:1px dashed rgb(23 23 26 / .22)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw}
@@ -251,8 +253,8 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
 
 /* ---------- phones: a profile's answers in a full-screen sheet ---------- */
 .rb.back{display:none}
-/* the open book's answers page scrolls inside: a veil and a "More below" pill while part of it is under the fold */
-.pg.ans::after{content:"";position:absolute;left:0;right:0;bottom:0;height:17cqh;z-index:2;pointer-events:none;opacity:0;
+/* answers pages and long rosters scroll inside: a veil and a "More below" pill while part of it is under the fold */
+.pg.ans::after,.pg.roster::after,.pg.toc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:17cqh;z-index:2;pointer-events:none;opacity:0;
   background:linear-gradient(to top,#e5e0d8 22%,rgb(229 224 216 / 0));transition:opacity .35s var(--ease)}
 .more{position:absolute;left:50%;bottom:5.4cqh;z-index:3;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 16px;
   border:1px solid rgb(23 23 26 / .08);border-radius:999px;background:rgb(255 255 255 / .92);box-shadow:0 10px 24px -14px rgb(60 44 24 / .55);
@@ -260,10 +262,12 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
   opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s,transform .3s var(--ease)}
 .more svg{width:16px;height:16px;animation:nudge 1.4s var(--ease) .6s 3}
 .more:hover{transform:translateY(-2px)}
-.pg.ans.more-on::after{opacity:1}
-.pg.ans.more-on .more{opacity:1;visibility:visible;transition:opacity .35s var(--ease),transform .3s var(--ease)}
+.pg.more-on::after{opacity:1}
+/* keyboard focus scrolls rows clear of the veil and pill */
+[data-more]{scroll-padding-bottom:17cqh}
+.pg.more-on .more{opacity:1;visibility:visible;transition:opacity .35s var(--ease),transform .3s var(--ease)}
 @keyframes nudge{50%{transform:translateY(3px)}}
-.sheet .pg.ans::after,.sheet .more{display:none}
+.sheet .pg.ans::after,.sheet .more,.sheet .pno{display:none}
 @media (prefers-reduced-motion:reduce){.more svg{animation:none}}
 .sheet{position:absolute;inset:0;z-index:12;display:none;background:radial-gradient(120% 80% at 50% 45%,#f3f1ed,#d9d5ce)}
 .reader.rd .sheet{display:block}
@@ -284,7 +288,11 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
 .reader:not(.rd) .book.one .slot.r .pcard,.reader.rd .who{view-transition-name:portrait}
 ::view-transition-group(portrait){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 
-@media (max-width:600px){.rb:not(.back) .lbl{display:none}.rb:not(.rnd):not(.back){padding:0;width:40px}}
+@media (max-width:600px){.rb:not(.back) .lbl{display:none}.rb{height:44px;min-width:44px}.rb:not(.rnd):not(.back){padding:0;width:44px}
+  /* leave room for Close on the left and Share + Contents on the right */
+  .rlabel{max-width:calc(100vw - 2*max(12px,4vw) - 200px)}}
+/* thumb-sized rows in the phone's long lists */
+.book.one :is(.names,.hits,.chs) button{min-height:44px}
 @media (prefers-reduced-motion:reduce){.reader::before,.reader *,.reader *::before,.reader *::after{animation:none!important;transition:none!important}}
 
 /* ---------- reveal (reveal.ts): fade and rise the first time a block comes into view ---------- */

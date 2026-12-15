@@ -35,7 +35,8 @@ html.booking .top{opacity:0;transform:translateY(-12px);pointer-events:none}
 .burger[aria-expanded=true] i:nth-child(2){opacity:0;transform:scaleX(.2)}
 .burger[aria-expanded=true] i:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
 .menu{position:absolute;right:0;top:70px;width:min(300px,calc(100vw - 28px));padding:10px;max-height:calc(100dvh - 100px);overflow:auto;
-  background:rgb(255 255 255 / .72);border:1px solid var(--line);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);
+  /* nearly opaque: the header's own blur makes it a backdrop root, so this panel's blur can't see the page */
+  background:rgb(255 255 255 / .94);border:1px solid var(--line);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);
   transform-origin:top right;transition:opacity .35s var(--ease),transform .45s var(--ease),visibility 0s .45s;
   opacity:0;transform:scale(.92) translateY(-6px);visibility:hidden}
 .menu.open{opacity:1;transform:none;visibility:visible;transition:opacity .35s var(--ease),transform .45s var(--ease)}
