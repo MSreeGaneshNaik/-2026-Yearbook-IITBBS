@@ -45,16 +45,19 @@ let LATTICE = "";
 for (let k = -137; k < 237; k += 3.4 * Math.SQRT2) LATTICE += `M${k.toFixed(2)} 0l137 137M${k.toFixed(2)} 0l-137 137`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const READ = '<button class="read" type="button" data-act="read">Read the page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
-// The open book's answers page is a fixed size and scrolls inside; this cue says so whenever more is below (reader.ts cue()).
+// Answers pages, Contents and long rosters are a fixed size and scroll inside; this cue says so whenever more is below (reader.ts cue()).
 const MORE = '<button class="more" type="button" data-act="more" tabindex="-1" aria-hidden="true">More below<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
 const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/></svg>';
 
 const profiles = (n: number) => `${n} profile${n === 1 ? "" : "s"}`;
+/** A chapter's programs in book order, e.g. "B.Tech & Dual Degree" (students are sorted by program within a branch). */
+const progs = (g: BranchGroup) => [...new Set(g.students.map((s) => s.program))].join(" & ");
+const dd = (s: Student) => s.program !== "B.Tech";
 
 /** One row per student; used by the search page and its live filter. */
 export function hitRows(list: Student[], at: Map<string, number>) {
   if (!list.length) return '<li class="none">No one by that name in this book.</li>';
-  return list.map((s) => `<li><button type="button" data-go="${at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><em>${esc(branchOf(s.branch).short)}</em><b>${at.get(s.id)}</b></button></li>`).join("");
+  return list.map((s) => `<li><button type="button" data-go="${at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><em>${esc(branchOf(s.branch).short)}${dd(s) ? " · DD" : ""}</em><b>${at.get(s.id)}</b></button></li>`).join("");
 }
 
 const MOMENTS = ["Group photo", "Group photo", "An image to remember forever"];
@@ -77,7 +80,7 @@ function moments(s: Student) {
 
 /** Name and nickname: the portrait's caption; with the branch tag, the reading sheet's header. */
 const named = (s: Student) => `<h2 class="name">${esc(s.name)}</h2>${s.nickname ? `<p class="nick">“${esc(s.nickname)}”</p>` : ""}`;
-const who = (s: Student) => `<span class="tag"><b></b>B.Tech · ${esc(branchOf(s.branch).short)}</span>${named(s)}`;
+const who = (s: Student) => `<span class="tag"><b></b>${esc(s.program)} · ${esc(branchOf(s.branch).short)}</span>${named(s)}`;
 
 export function render(book: Book, i: number, all: Student[]): string {
   const p = book.pages[i];
@@ -95,20 +98,20 @@ export function render(book: Book, i: number, all: Student[]): string {
 <div class="band sr" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
 <div class="photo"><img src="assets/p1-photo.webp" alt="Sunlight through the windows of an empty hall" width="900" height="923"><i class="sweep"></i></div>`;
     case "toc":
-      return `<div class="pin"><p class="kick">Yearbook 2026</p><h2 class="ptitle">Contents</h2><ol class="chs">
+      return `<div class="pin"><p class="kick">Yearbook 2026</p><h2 class="ptitle">Contents</h2><ol class="chs" data-more>
 <li><button type="button" data-go="3"><span class="ti">${SEARCH_ICON}</span><span class="tn">Find a classmate<small>Search every name</small></span></button></li>
-${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><button type="button" data-go="${n}"><span class="ti">${sym(b.key)}</span><span class="tn">${esc(b.name)}<small>B.Tech · ${esc(b.short)}</small></span><b>${profiles(g.students.length)}</b></button></li>`; }).join("")}
-</ol><p class="tnote">Tap a chapter to open it, or turn the page.</p></div>${pno}`;
+${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><button type="button" data-go="${n}"><span class="ti">${sym(b.key)}</span><span class="tn">${esc(b.name)}<small>${esc(progs(g))} · ${esc(b.short)}</small></span><b>${profiles(g.students.length)}</b></button></li>`; }).join("")}
+</ol><p class="tnote">Tap a chapter to open it, or turn the page.</p></div>${MORE}${pno}`;
     case "find":
       return `<div class="pin"><h2 class="ptitle sm">Find a classmate</h2><label class="srch">${SEARCH_ICON}<input type="search" placeholder="Name or nickname" aria-label="Search the yearbook" autocomplete="off" spellcheck="false"></label><ul class="hits">${hitRows(all, book.at)}</ul></div>${pno}`;
     case "chap": {
       const b = branchOf(p.g.branch);
       return `<div class="dsym">${sym(b.key)}</div><div class="mini m1">${sym(b.key)}</div><div class="mini m2">${sym(b.key)}</div>
-<div class="cin rv"><span class="tag"><b></b>B.Tech</span><h2 class="dshort">${esc(b.short)}</h2><p class="dname">${esc(b.name)}</p><p class="dclass">Class of 2022</p></div>${pno}`;
+<div class="cin rv"><span class="tag"><b></b>${esc(progs(p.g))}</span><h2 class="dshort">${esc(b.short)}</h2><p class="dname">${esc(b.name)}</p><p class="dclass">Class of 2022</p></div>${pno}`;
     }
     case "roster": {
       const b = branchOf(p.g.branch);
-      return `<div class="pin"><p class="kick">B.Tech · ${esc(b.short)}</p><h2 class="ptitle sm">In this chapter</h2><ul class="names">${p.g.students.map((s) => `<li><button type="button" data-go="${book.at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><b>${book.at.get(s.id)}</b></button></li>`).join("")}</ul></div>${pno}`;
+      return `<div class="pin"><p class="kick">${esc(progs(p.g))} · ${esc(b.short)}</p><h2 class="ptitle sm">In this chapter</h2><ul class="names" data-more>${p.g.students.map((s, i, l) => `${dd(s) && !dd(l[i - 1] ?? s) ? '<li class="sep"><h3>Dual Degree</h3></li>' : ""}<li><button type="button" data-go="${book.at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><b>${book.at.get(s.id)}</b></button></li>`).join("")}</ul></div>${MORE}${pno}`;
     }
     case "port": {
       const { s } = p;
@@ -118,11 +121,11 @@ ${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><b
       const { s } = p, b = branchOf(s.branch), a = s.answers;
       const cards = CARDS.filter((k) => a[k]).map((k) => `<section class="card rv${(a[k] ?? "").length > 220 ? " w" : ""}"><h3 class="q"><i></i>${SHORT[k]}</h3><p class="a">${esc(a[k])}</p></section>`).join("");
       // .who is the sheet's header on phones (the portrait card shrinks into it); hidden in the book
-      return `<div class="scr">
+      return `<div class="scr" data-more>
 <header class="who">${s.passport ?? s.photo ? `<img src="${esc(s.passport ?? s.photo)}" alt="" width="408" height="656" loading="lazy" decoding="async">` : ""}<div>${who(s)}</div></header>
 <section class="card rv confess"><span class="mark" aria-hidden="true">”</span><h3 class="q"><i></i>Confession</h3><p class="a">${esc(a.confession)}</p></section>
 <section class="card rv meta">${s.passport ? `<img class="pp" src="${esc(s.passport)}" alt="Passport photo of ${esc(s.name)}" width="320" height="400" loading="lazy" decoding="async">` : `<div class="pp">${PERSON}<span>Passport photo</span></div>`}<dl>
-<div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd>${esc(s.roll)}</dd></div><div><dt>Birthday</dt><dd>${esc(s.birthday)}</dd></div></dl></section>
+<div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Program</dt><dd>${esc(s.program)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd>${esc(s.roll)}</dd></div><div><dt>Birthday</dt><dd>${esc(s.birthday)}</dd></div></dl></section>
 ${nets(s)}
 ${cards ? `<div class="cards">${cards}</div>` : ""}
 <section class="mom rv"><h3 class="q"><i></i>Moments</h3>${moments(s)}</section>

@@ -1,10 +1,11 @@
-// The yearbook's order: branch (BRANCH_ORDER), then name. Everyone is B.Tech.
-import { BRANCH_ORDER, type Student } from "./schema";
+// The yearbook's order: branch (BRANCH_ORDER), then program (PROGRAMS: B.Tech before Dual Degree), then name.
+import { BRANCH_ORDER, PROGRAMS, type Student } from "./schema";
 
 export const branchRank = (b: string) => { const i = BRANCH_ORDER.indexOf(b); return i < 0 ? BRANCH_ORDER.length : i; };
 
 export function compareStudents(a: Student, b: Student): number {
   return branchRank(a.branch) - branchRank(b.branch) || a.branch.localeCompare(b.branch)
+    || PROGRAMS.indexOf(a.program) - PROGRAMS.indexOf(b.program)
     || a.name.localeCompare(b.name, "en", { sensitivity: "base" }) || a.id.localeCompare(b.id);
 }
 
