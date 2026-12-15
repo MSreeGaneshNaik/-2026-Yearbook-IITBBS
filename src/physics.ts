@@ -55,7 +55,7 @@ export class Pile {
   setDark(dark: boolean) {
     this.dark = dark;
     this.applyGravity();
-    // Night is low gravity: everything lifts off at once, with a little spin.
+    // Night is low gravity: everything lifts off at once, without spinning.
     if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 700 : 300);
     this.kick();
   }
@@ -118,7 +118,7 @@ export class Pile {
     const sprite = await q.sprite();
     const x = q.r + Math.random() * Math.max(1, this.w - q.r * 2);
     const y = this.dark ? this.h - q.r : q.r;
-    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 300, this.dark ? -200 : 200, (Math.random() - 0.5) * 6);
+    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 300, this.dark ? -200 : 200, 0);
     if (id >= 0) this.sprites[id] = sprite;
   }
 
@@ -158,7 +158,8 @@ export class Pile {
     const d = this.dpr;
     for (let i = 0; i < n; i++) {
       const s = this.sprites[i]; if (!s) continue;
-      const x = st[i * 4], y = st[i * 4 + 1], a = st[i * 4 + 2];
+      // Boss: no spinning, only floating. Each object keeps a fixed, gentle tilt.
+      const x = st[i * 4], y = st[i * 4 + 1], a = ((i * 37) % 17 - 8) * 0.012;
       const c = Math.cos(a) * d, sn = Math.sin(a) * d;
       ctx.setTransform(c, sn, -sn, c, x * d, y * d);
       ctx.drawImage(s.img, -s.w / 2, -s.h / 2, s.w, s.h);

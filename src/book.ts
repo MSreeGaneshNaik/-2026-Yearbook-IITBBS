@@ -69,7 +69,10 @@ export function mountBook(host: HTMLElement, cover: string) {
 
   const render = () => {
     book.style.transform = `translateX(${shift.x}%) rotateX(${tx.x}deg) rotateY(${ty.x}deg)`;
-    leaves.forEach((l, i) => { l.style.transform = `rotateY(${angle[i].x}deg)`; l.style.zIndex = String(angle[i].x < -90 ? 10 + i : 20 - i); });
+    leaves.forEach((l, i) => { l.style.transform = `rotateY(${angle[i].x}deg)`; l.style.zIndex = String(angle[i].x < -90 ? 10 + i : 20 - i);
+      // Safari can ignore backface-visibility inside preserve-3d; hide the face that points away ourselves.
+      const turned = angle[i].x < -90, [front, back] = l.children as unknown as HTMLElement[];
+      front.style.visibility = turned ? "hidden" : ""; back.style.visibility = turned ? "" : "hidden"; });
   };
   const run = () => animate((dt) => {
     let moving = false;
