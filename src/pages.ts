@@ -45,6 +45,8 @@ let LATTICE = "";
 for (let k = -137; k < 237; k += 3.4 * Math.SQRT2) LATTICE += `M${k.toFixed(2)} 0l137 137M${k.toFixed(2)} 0l-137 137`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const READ = '<button class="read" type="button" data-act="read">Read the page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
+// The open book's answers page is a fixed size and scrolls inside; this cue says so whenever more is below (reader.ts cue()).
+const MORE = '<button class="more" type="button" data-act="more" tabindex="-1" aria-hidden="true">More below<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
 const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/></svg>';
 
 const profiles = (n: number) => `${n} profile${n === 1 ? "" : "s"}`;
@@ -124,7 +126,7 @@ ${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><b
 ${nets(s)}
 ${cards ? `<div class="cards">${cards}</div>` : ""}
 <section class="mom rv"><h3 class="q"><i></i>Moments</h3>${moments(s)}</section>
-</div>${pno}`;
+</div>${MORE}${pno}`;
     }
   }
 }

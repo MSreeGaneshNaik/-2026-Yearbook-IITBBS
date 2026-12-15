@@ -251,6 +251,20 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
 
 /* ---------- phones: a profile's answers in a full-screen sheet ---------- */
 .rb.back{display:none}
+/* the open book's answers page scrolls inside: a veil and a "More below" pill while part of it is under the fold */
+.pg.ans::after{content:"";position:absolute;left:0;right:0;bottom:0;height:17cqh;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(to top,#e5e0d8 22%,rgb(229 224 216 / 0));transition:opacity .35s var(--ease)}
+.more{position:absolute;left:50%;bottom:5.4cqh;z-index:3;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 16px;
+  border:1px solid rgb(23 23 26 / .08);border-radius:999px;background:rgb(255 255 255 / .92);box-shadow:0 10px 24px -14px rgb(60 44 24 / .55);
+  font:500 13px/1 var(--sans);color:#17171a;white-space:nowrap;cursor:pointer;translate:-50% 0;
+  opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s,transform .3s var(--ease)}
+.more svg{width:16px;height:16px;animation:nudge 1.4s var(--ease) .6s 3}
+.more:hover{transform:translateY(-2px)}
+.pg.ans.more-on::after{opacity:1}
+.pg.ans.more-on .more{opacity:1;visibility:visible;transition:opacity .35s var(--ease),transform .3s var(--ease)}
+@keyframes nudge{50%{transform:translateY(3px)}}
+.sheet .pg.ans::after,.sheet .more{display:none}
+@media (prefers-reduced-motion:reduce){.more svg{animation:none}}
 .sheet{position:absolute;inset:0;z-index:12;display:none;background:radial-gradient(120% 80% at 50% 45%,#f3f1ed,#d9d5ce)}
 .reader.rd .sheet{display:block}
 .reader.rd .rb.back{display:inline-flex}

@@ -27,6 +27,8 @@ interface Turn {
   anim?: { from: Pt; to: Pt; t0: number; ms: number; lift: number; complete: boolean };
 }
 
+/** Shows an answers page's "More below" cue while part of it is still under the fold. */
+const cue = (scr: HTMLElement) => scr.parentElement?.classList.toggle("more-on", scr.scrollTop + scr.clientHeight < scr.scrollHeight - 12);
 const ARROW = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const div = (cls: string) => { const d = document.createElement("div"); d.className = cls; return d; };
 /** Fast start, soft landing: the page answers the tap at once. */
@@ -175,6 +177,7 @@ export class Reader {
     this.sl.replaceChildren(...this.pg(a));
     this.sr.replaceChildren(...this.pg(b));
     this.status();
+    requestAnimationFrame(() => { for (const s of this.el.querySelectorAll<HTMLElement>(".slot .pg.ans .scr")) cue(s); });
   }
 
   /** The student on screen, if the open spread or card is a profile. */
@@ -371,7 +374,10 @@ export class Reader {
       else if (act === "toc") this.go(2);
       else if (act === "next") this.step(1);
       else if (act === "prev") this.step(-1);
+      else if (act === "more") { const s = t.parentElement?.querySelector<HTMLElement>(".scr"); s?.scrollBy({ top: s.clientHeight * 0.7, behavior: this.reduce ? "auto" : "smooth" }); }
     });
+    // scroll does not bubble: catch it on the way down to keep each answers page's cue in step
+    el.addEventListener("scroll", (e) => { const s = e.target as HTMLElement; if (s.classList?.contains("scr")) cue(s); }, { capture: true, passive: true });
     el.addEventListener("input", (e) => {
       const inp = e.target as HTMLInputElement;
       if (!inp.matches(".srch input")) return;
