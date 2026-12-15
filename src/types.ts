@@ -11,8 +11,6 @@ export interface Student {
   dept?: string;
   branch: string;
   photo: string | null;
-  pageImage?: string;
-  thumb?: string;
   answers: Partial<Record<AnswerKey, string>>;
   testimonials?: { from: string; text: string }[];
   source: "print" | "live";
