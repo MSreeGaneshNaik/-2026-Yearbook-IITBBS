@@ -14,7 +14,7 @@ const shots = join(here, "shots");
 const out = join(here, "..");
 const { chromium } = await import("playwright").catch(() => import("playwright-core"));
 
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 const serve = (dir) => new Promise((ok) => {
   const s = createServer(async (req, res) => {
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);

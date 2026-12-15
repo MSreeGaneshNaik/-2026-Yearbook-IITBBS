@@ -85,7 +85,7 @@ export const panels = {
   <div class="card deep" style="position:absolute;right:46px;bottom:46px;width:430px;padding:44px 42px;border-radius:44px">
     <p class="cap">Profiles on a desktop</p>
     <p class="wide" style="font-size:52px;margin-top:22px">All of it,<br>at once.</p>
-    <p style="font-size:19px;line-height:1.5;margin-top:20px;opacity:.75">No read button on a big screen. The portrait sits left; every answer, the branch object and the printed page fill a bento grid on the right.</p>
+    <p style="font-size:19px;line-height:1.5;margin-top:20px;opacity:.75">No read button on a big screen. The portrait sits left; every answer and the branch object fill a bento grid on the right.</p>
   </div>
 </div>`); } },
 
