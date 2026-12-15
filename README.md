@@ -9,6 +9,8 @@
   &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#for-the-owner">For the owner</a>
 </p>
 
+<p align="center">The yearbook of the IIT Bhubaneswar graduates of 2026: a 3D book to open, every student's own page, and a pile of photos you can grab and throw.</p>
+
 <br>
 
 <picture>
@@ -31,6 +33,15 @@
   <img alt="Press slash and search names, nicknames and every answer" src="docs/readme/search-light.webp" width="100%">
 </picture>
 
+## What's inside
+
+- **The book.** A 3D yearbook on the home page. Tap it to open the introduction, the rules and the contents.
+- **Every student.** Ordered by program and branch. Each page opens as a misty portrait card; tap *Read the page* on a phone, or see every answer at once on a desktop.
+- **Search.** Press `/` anywhere to search names, nicknames and every answer.
+- **The pile.** Student photos and branch objects float behind the page, upright and slow. Grab one and throw it; tap a photo to open that student.
+- **Light and dark.** In light mode the pile settles to the floor, in dark mode it drifts up.
+- **Phones first.** A floating tab bar on phones (Home, Students, Search, Add); the IIT Bhubaneswar emblem in the header.
+
 ## Add your page
 
 <picture>
@@ -49,7 +60,7 @@ Open the class form from the site and sign in with your institute email. Once th
 
 | | |
 | --- | --- |
-| **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are real 3D models rendered with three.js, with hairline crease edges, then simulated by a dependency-free Rust engine compiled to WebAssembly. Light mode drops them, dark mode lets them float. |
+| **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are real 3D models rendered with three.js, with hairline crease edges, then simulated by a dependency-free Rust engine compiled to WebAssembly. They never spin: rotation is locked and air drag keeps them drifting slowly, the same at 60 Hz and 120 Hz. Light mode settles them, dark mode lets them float up. |
 | **Speed** | Only `transform` and `opacity` animate. Frame time is measured live and quality steps down before motion ever stutters. |
 | **Safety** | Fully static. A strict Content Security Policy, every student field inserted as plain text, photos limited to Google Drive, actions pinned to exact commits, and CODEOWNERS on every file. |
 | **Order** | B.Tech, Dual Degree, M.Tech, then M.Sc. Inside each, by branch, then by name. |
@@ -118,8 +129,9 @@ The script prints the GPU it used and writes `docs/readme/*.webp`. The layouts l
 <details>
 <summary><b>Content</b></summary>
 
-- `public/data/students.json` holds every student, read from the printed PDF by OCR. The printed page image is the source of truth, so fix any typos here.
-- `public/pages`, `thumbs` and `faces` hold the page renders and photo crops.
+- `public/data/students.json` holds every student, read from the yearbook PDF by OCR. Fix any typos here.
+- `public/faces` holds the photo crops; `public/pages/001.webp` is the book's cover.
+- `public/iitbbs.svg` is the IIT Bhubaneswar emblem as a vector (`iitbbs-watermark.svg` is the faint copy on the book's pages).
 - The book's introduction and rules are in `src/book.ts`.
 </details>
 
