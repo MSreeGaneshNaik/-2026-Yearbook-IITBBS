@@ -12,7 +12,7 @@ export function createSearch(list: Student[], onPick: (s: Student) => void) {
   const reindex = (l: Student[]) => {
     rows = l.map((s) => ({
       s, name: norm(s.name), nick: norm(s.nickname || ""), meta: norm(`${s.program} ${s.branch} ${s.dept ?? ""} ${s.page ? "page " + s.page : ""}`),
-      answers: (Object.entries(s.answers) as [AnswerKey, string][]).map(([k, v]) => [k, v, norm(v)]),
+      answers: (Object.entries(s.answers) as [AnswerKey, string][]).filter(([k]) => k !== "personality_change").map(([k, v]) => [k, v, norm(v)]),
     }));
   };
   reindex(list);
