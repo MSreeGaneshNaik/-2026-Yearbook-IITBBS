@@ -6,13 +6,14 @@
 import type { Student, BranchGroup, SearchIndex } from "./core";
 import { bookFrom, branchOf, hitRows, render, title, type Book } from "./pages";
 import { css, fold, type Pt } from "./flip";
+import { reveal } from "./reveal";
 
 /** Width / height of a printed page; the 3D book's text block has the same shape. */
 export const PAGE_ASPECT = 2.83 / 3.88;
 /** Profile links always point at the live site, so one shared from a preview still opens.
  *  shortcut: hard-coded home, change it if the yearbook moves to its own domain. */
 const LIVE = "https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/";
-const TURN_MS = 650, SLIDE_MS = 420, UNFOLD_MS = 1250, GAP = 24;
+const TURN_MS = 650, SLIDE_MS = 420, GLIDE_MS = 380, SWING_MS = 950, GAP = 24;
 /** Room above and below the open book for the reader's bars. The hero draws the closed book at this same size. */
 const margin = (vh: number) => Math.max(56, vh * 0.075);
 
@@ -160,6 +161,7 @@ export class Reader {
     if (!d) {
       d = div("pg " + p.t);
       d.innerHTML = render(this.book, i, this.students);
+      reveal(d);
       this.cache.set(i, d);
     }
     return [d];
@@ -305,22 +307,25 @@ export class Reader {
   private unfold({ cover, at }: From) {
     const b = this.bookEl.getBoundingClientRect(), spine = this.spread ? this.pw : 0;
     const dx = at.left + at.width / 2 - (b.left + spine + this.pw / 2), dy = at.top + at.height / 2 - (b.top + this.ph / 2);
+    // the flap is exactly one page, hinged at the spine; the cover photo overhangs it like real boards do,
+    // and its inside lands pixel-for-pixel on the endpaper page, so nothing changes size when it settles
     const flap = div("flap"), back = div("pg end");
-    back.innerHTML = render(this.book, 0, this.students); // inside of the cover: the endpaper
+    back.innerHTML = render(this.book, 0, this.students);
+    Object.assign(cover.style, { left: (this.pw - at.width) / 2 + "px", top: (this.ph - at.height) / 2 + "px", width: at.width + "px", height: at.height + "px" });
     flap.append(cover, back);
-    Object.assign(flap.style, { left: spine + this.pw / 2 - at.width / 2 + "px", top: this.ph / 2 - at.height / 2 + "px", width: at.width + "px", height: at.height + "px" });
+    Object.assign(flap.style, { left: spine + "px", top: "0", width: this.pw + "px", height: this.ph + "px" });
     this.bookEl.append(flap);
     this.bookEl.classList.add("unfold");
-    // as the cover lands, its inside cross-fades into the endpaper page under it (phones have no left page: it just fades)
-    const t0 = performance.now(), fade = this.spread ? 180 : 130;
+    this.sl.style.opacity = "0"; // the endpaper page appears only once the cover's inside lies on it
+    // first the closed book settles where page 1 sits (desktop: right of the spine), then the cover swings open in place
+    const t0 = performance.now(), glide = Math.hypot(dx, dy) > 2 ? GLIDE_MS : 0;
     const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / UNFOLD_MS), e = ease(k), s = Math.min(1, Math.max(0, (k - 0.05) / 0.85));
+      const t = now - t0, g = glide ? ease(Math.min(1, t / glide)) : 1, s = Math.min(1, Math.max(0, (t - glide) / SWING_MS));
       const deg = 180 * (s < 0.5 ? 4 * s * s * s : 1 - (-2 * s + 2) ** 3 / 2);
-      this.bookEl.style.transform = `translate3d(${dx * (1 - e)}px,${dy * (1 - e)}px,0)`;
+      this.bookEl.style.transform = `translate3d(${dx * (1 - g)}px,${dy * (1 - g)}px,0)`;
       flap.style.transform = `rotateY(${-deg}deg)`;
-      back.style.opacity = String(Math.min(1, Math.max(0, (fade - deg) / 30)));
-      this.sl.style.opacity = String(Math.min(1, Math.max(0, (deg - 150) / 30)));
-      if (k < 1) this.raf = requestAnimationFrame(tick);
+      if (!this.spread) back.style.opacity = String(Math.min(1, Math.max(0, (130 - deg) / 30))); // phones: no left page to land on
+      if (s < 1) this.raf = requestAnimationFrame(tick);
       else this.stopUnfold?.();
     };
     this.stopUnfold = () => {

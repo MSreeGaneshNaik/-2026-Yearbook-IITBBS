@@ -9,6 +9,7 @@ import "./styles/reader.css";
 import { loadYearbook } from "./core";
 import { mountSymbols } from "./symbols";
 import { Reader, type Where } from "./reader";
+import { reveal } from "./reveal";
 import { mountCrowd } from "./crowd";
 
 const WASM = new URL("physics.wasm", document.baseURI).href;
@@ -21,6 +22,7 @@ burger.addEventListener("click", () => setMenu(burger.getAttribute("aria-expande
 addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); burger.focus(); } });
 
 mountSymbols($("syms"));
+reveal();
 mountCrowd($("crowd") as HTMLCanvasElement, WASM);
 
 // the book's faces load before any page shows, so text never swaps size or shape in front of the reader
