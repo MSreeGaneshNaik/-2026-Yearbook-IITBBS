@@ -49,7 +49,9 @@ document.addEventListener("click", (e) => {
 });
 
 // a profile's own link (#id, from the reader's Share button) opens the book straight at that profile
-const deep = () => { const id = decodeURIComponent(location.hash.slice(1)); if (yb.students.some((s) => s.id === id)) void fonts.then(() => reader.open(id)); };
+// merged duplicate profiles: an old share link still lands on the profile that was kept
+const MOVED: Record<string, string> = { "tanisha-talari-47": "tanisha-talari" };
+const deep = () => { const h = decodeURIComponent(location.hash.slice(1)), id = MOVED[h] ?? h; if (yb.students.some((s) => s.id === id)) void fonts.then(() => reader.open(id)); };
 deep();
 addEventListener("hashchange", deep);
 
