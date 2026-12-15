@@ -1,5 +1,5 @@
 // The book's pages as HTML. Every value that comes from the data file goes through esc() first.
-import { SHORT, VISIBLE_ANSWERS, type Student, type BranchGroup } from "./core";
+import { SHORT, VISIBLE_ANSWERS, type Net, type Student, type BranchGroup } from "./core";
 import { ICON } from "./icons";
 
 export const BRANCH: Record<string, { key: string; name: string; short: string }> = {
@@ -44,6 +44,7 @@ const YEARBOOK = "YEARBOOK 2026. ".repeat(8);
 let LATTICE = "";
 for (let k = -137; k < 237; k += 3.4 * Math.SQRT2) LATTICE += `M${k.toFixed(2)} 0l137 137M${k.toFixed(2)} 0l-137 137`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const READ = '<button class="read" type="button" data-act="read">Read the page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
 const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/></svg>';
 
 const profiles = (n: number) => `${n} profile${n === 1 ? "" : "s"}`;
@@ -53,6 +54,20 @@ export function hitRows(list: Student[], at: Map<string, number>) {
   if (!list.length) return '<li class="none">No one by that name in this book.</li>';
   return list.map((s) => `<li><button type="button" data-go="${at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><em>${esc(branchOf(s.branch).short)}</em><b>${at.get(s.id)}</b></button></li>`).join("");
 }
+
+const MOMENTS = ["Group photo", "Group photo", "An image to remember forever"];
+const NETS: [Net, string][] = [["instagram", "Instagram"], ["linkedin", "LinkedIn"], ["github", "GitHub"], ["x", "X"], ["facebook", "Facebook"], ["phone", "Phone"]];
+/** "Find me online": one link chip per network; the phone number is shown as written and dials on tap. */
+function nets(s: Student) {
+  const l = s.links ?? {};
+  const chips = NETS.filter(([k]) => l[k]).map(([k, label]) => k === "phone"
+    ? `<a class="nchip" href="tel:${esc(l.phone)}">${esc(l.phone!.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2"))}</a>`
+    : `<a class="nchip" href="${esc(l[k])}" target="_blank" rel="noopener noreferrer">${label}</a>`).join("");
+  return chips ? `<section class="card net"><h3 class="q"><i></i>Find me online</h3><div class="chips">${chips}</div></section>` : "";
+}
+
+/** Branch tag, name and nickname: the portrait's caption and the reading sheet's header. */
+const who = (s: Student) => `<span class="tag"><b></b>B.Tech · ${esc(branchOf(s.branch).short)}</span><h2 class="name">${esc(s.name)}</h2>${s.nickname ? `<p class="nick">“${esc(s.nickname)}”</p>` : ""}`;
 
 export function render(book: Book, i: number, all: Student[]): string {
   const p = book.pages[i];
@@ -86,18 +101,21 @@ ${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><b
       return `<div class="pin"><p class="kick">B.Tech · ${esc(b.short)}</p><h2 class="ptitle sm">In this chapter</h2><ul class="names">${p.g.students.map((s) => `<li><button type="button" data-go="${book.at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><b>${book.at.get(s.id)}</b></button></li>`).join("")}</ul></div>${pno}`;
     }
     case "port": {
-      const { s } = p, b = branchOf(s.branch);
-      return `<div class="pcard">${s.photo ? `<img src="${esc(s.photo)}" alt="Portrait of ${esc(s.name)}" width="408" height="656" decoding="async">` : ""}<div class="cap"><span class="tag"><b></b>B.Tech · ${esc(b.short)}</span><h2 class="name">${esc(s.name)}</h2>${s.nickname ? `<p class="nick">“${esc(s.nickname)}”</p>` : ""}</div></div>${pno}`;
+      const { s } = p;
+      return `<div class="pcard">${s.photo ? `<img src="${esc(s.photo)}" alt="Portrait of ${esc(s.name)}" width="408" height="656" decoding="async">` : ""}<div class="cap">${who(s)}</div>${READ}</div>${pno}`;
     }
     case "ans": {
       const { s } = p, b = branchOf(s.branch), a = s.answers;
       const cards = CARDS.filter((k) => a[k]).map((k) => `<section class="card${(a[k] ?? "").length > 220 ? " w" : ""}"><h3 class="q"><i></i>${SHORT[k]}</h3><p class="a">${esc(a[k])}</p></section>`).join("");
+      // .who is the sheet's header on phones (the portrait card shrinks into it); hidden in the book
       return `<div class="scr">
+<header class="who">${s.passport ?? s.photo ? `<img src="${esc(s.passport ?? s.photo)}" alt="" width="408" height="656" loading="lazy" decoding="async">` : ""}<div>${who(s)}</div></header>
 <section class="card confess"><span class="mark" aria-hidden="true">”</span><h3 class="q"><i></i>Confession</h3><p class="a">${esc(a.confession)}</p></section>
-<section class="card meta"><div class="pp">${PERSON}<span>Passport photo</span></div><dl>
-<div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd></dd></div><div><dt>Birthday</dt><dd></dd></div></dl></section>
+<section class="card meta">${s.passport ? `<img class="pp" src="${esc(s.passport)}" alt="Passport photo of ${esc(s.name)}" width="320" height="400" loading="lazy" decoding="async">` : `<div class="pp">${PERSON}<span>Passport photo</span></div>`}<dl>
+<div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd>${esc(s.roll)}</dd></div><div><dt>Birthday</dt><dd>${esc(s.birthday)}</dd></div></dl></section>
+${nets(s)}
 ${cards ? `<div class="cards">${cards}</div>` : ""}
-<section class="mom"><h3 class="q"><i></i>Moments</h3><div class="gal"><figure class="ph" tabindex="0"><span>Group photo</span></figure><figure class="ph" tabindex="0"><span>Group photo</span></figure><figure class="ph" tabindex="0"><span>An image to remember forever</span></figure></div><p class="pnote">Photos coming soon.</p></section>
+<section class="mom"><h3 class="q"><i></i>Moments</h3><div class="gal">${MOMENTS.map((m, i) => `<figure class="ph" tabindex="0">${s.gallery?.[i] ? `<img src="${esc(s.gallery[i])}" alt="${m} of ${esc(s.name)}" loading="lazy" decoding="async">` : ""}<span>${m}</span></figure>`).join("")}</div>${s.gallery?.some(Boolean) ? "" : '<p class="pnote">Photos coming soon.</p>'}</section>
 </div>${pno}`;
     }
   }

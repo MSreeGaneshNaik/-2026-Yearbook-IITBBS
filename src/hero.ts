@@ -1,18 +1,16 @@
 // The landing hero: a photoreal leather yearbook rising out of a glowing mist (three.js).
-// Scroll reveals it 1:1 with the page; a click opens the cover and hands over to the HTML reader.
+// Scroll reveals it 1:1 with the page. A click hands over to the HTML reader at once: the open book starts as a
+// snapshot of this closed one in the same place and size, and its cover swings open there (reader.ts unfold()).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { PAGE_ASPECT, type Reader, type Where } from "./reader";
-import { bake, coverMask, endpaper, firstPage, pageLines, spineMask, stripes } from "./textures";
+import { bake, coverMask, pageLines, spineMask, stripes } from "./textures";
 
 const BW = 3.0, BH = 4.0, T = 0.62, BT = 0.075; // board width/height, text block thickness, board thickness
 const PW = BW - 0.17, PH = BH - 0.12; // text block face
-const OPEN_S = 1.45; // seconds for the cover to swing open
 const TAN = Math.tan(THREE.MathUtils.degToRad(15));
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const SMOKE_VS = "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }";
 const SMOKE_FS = `
@@ -44,7 +42,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius
-  renderer.shadowMap.autoUpdate = false; // the book only moves while it opens: re-render shadows only then
+  renderer.shadowMap.autoUpdate = false; // the book never moves: shadows render again only when it hides or shows
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -55,15 +53,13 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
 
   // ---------- book ----------
   const book = new THREE.Group(), hinge = new THREE.Group();
+  let ribbon: THREE.Object3D | null = null; // hangs below the book; it stays behind when the HTML book takes over
   scene.add(book);
   const sheen = { sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color("#6d6760"), clearcoat: 0.25, clearcoatRoughness: 0.5 };
   async function build() {
     await Promise.all(["300 100px Unbounded", "400 100px Unbounded", '500 40px "Inter Variable"', '600 40px "Inter Variable"', "400 100px Anton", "500 40px Oswald"].map((f) => document.fonts.load(f))).catch(() => {});
     const cm = await coverMask(await emblemSvg), sm = spineMask();
-    const [cover, spine, tile, endTex, p1Tex] = await Promise.all([
-      bake(cm.w, cm.h, cm.mask, 46), bake(sm.w, sm.h, sm.mask), bake(512, 512, null),
-      endpaper((BW - 0.12) / (BH - 0.12)), firstPage(PW / PH),
-    ]);
+    const [cover, spine, tile] = await Promise.all([bake(cm.w, cm.h, cm.mask, 46), bake(sm.w, sm.h, sm.mask), bake(512, 512, null)]);
     for (const s of [cover, spine, tile]) for (const t of [s.map, s.orm, s.normal]) t.anisotropy = aniso;
     for (const t of [tile.map, tile.orm, tile.normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); }
     const leather = (s: typeof cover, metal: boolean, side: THREE.Side = THREE.FrontSide) => new THREE.MeshPhysicalMaterial({
@@ -72,19 +68,14 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     const gilt = (v: boolean) => { const t = pageLines(v); return new THREE.MeshStandardMaterial({ color: "#d9bd86", map: t, bumpMap: t, bumpScale: 1.2, metalness: 0.85, roughness: 0.38 }); };
     const paper = new THREE.MeshStandardMaterial({ color: "#efe9de", roughness: 0.9 });
     const gTop = gilt(false), gSide = gilt(true);
-    // printed pages are unlit and untoned so they match the HTML reader pixel for pixel at hand-off
-    const flat = (map: THREE.Texture) => new THREE.MeshBasicMaterial({ map, toneMapped: false });
 
     const front = new THREE.Mesh(new RoundedBoxGeometry(BW, BH, BT, 6, 0.032), leather(cover, true));
     front.position.x = BW / 2 - 0.02;
-    const inside = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.12, BH - 0.12), flat(endTex));
-    inside.rotation.y = Math.PI; inside.position.z = -BT / 2 - 0.002;
-    front.add(inside);
     hinge.position.set(-BW / 2 + 0.02, 0, T / 2 + BT / 2);
     hinge.add(front);
     const back = new THREE.Mesh(new RoundedBoxGeometry(BW, BH, BT, 6, 0.032), leather(tile, false, THREE.DoubleSide));
     back.position.z = -(T / 2 + BT / 2);
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, T), [gSide, paper, gTop, gTop, flat(p1Tex), paper]);
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, T), [gSide, paper, gTop, gTop, paper, paper]);
     pages.position.x = 0.025;
     const R = T / 2 + BT;
     const spineM = new THREE.Mesh(new THREE.CylinderGeometry(R, R, BH, 48, 1, true, Math.PI, Math.PI), leather(spine, true, THREE.DoubleSide));
@@ -98,7 +89,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     const rg = new THREE.PlaneGeometry(0.12, 0.6, 1, 24), rp = rg.attributes.position;
     for (let i = 0; i < rp.count; i++) { const y = rp.getY(i), s = 0.3 - y; rp.setZ(i, 0.16 * Math.sin(s * 2.2) + 0.03 * Math.sin(s * 9)); rp.setX(i, rp.getX(i) + 0.05 * s * s); }
     rg.computeVertexNormals();
-    const ribbon = new THREE.Mesh(rg, new THREE.MeshPhysicalMaterial({ color: "#b8925a", roughness: 0.35, metalness: 0.1, sheen: 1, sheenColor: new THREE.Color("#f3dcae"), sheenRoughness: 0.3, side: THREE.DoubleSide }));
+    ribbon = new THREE.Mesh(rg, new THREE.MeshPhysicalMaterial({ color: "#b8925a", roughness: 0.35, metalness: 0.1, sheen: 1, sheenColor: new THREE.Color("#f3dcae"), sheenRoughness: 0.3, side: THREE.DoubleSide }));
     ribbon.position.set(0.75, -BH / 2 - 0.22, 0.1);
     for (const m of [front, back, pages, spineM, hbTop, hbBot, ribbon]) m.castShadow = m.receiveShadow = true;
     book.add(hinge, back, pages, spineM, hbTop, hbBot, ribbon);
@@ -129,16 +120,21 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   addSmoke(2.6, 4.4, [2.6, 0.0, 0.5], [1.4, 2.6], 1.1, 9.4);
 
   // ---------- layout: the book is part of the page, fixed size, scrolls 1:1 ----------
-  let vw = 1, vh = 1, dpr = Math.min(devicePixelRatio || 1, 2), viewH = 4, f0 = 0, span = 1, scrollY0 = 0, scrollZ = 10;
+  const head = document.querySelector<HTMLElement>(".top");
+  let vw = 1, vh = 1, dpr = Math.min(devicePixelRatio || 1, 2), viewH = 4, span = 1, scrollY0 = 0, scrollZ = 10;
   function resize() {
     vw = innerWidth; vh = stage.clientHeight;
     renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
     camera.aspect = vw / vh; camera.updateProjectionMatrix();
-    viewH = Math.max(3.9, (BW * 1.1) / camera.aspect); f0 = Math.max(0.06, 0.5 - 2 / viewH);
-    span = Math.max(1, (2 + 0.42 - f0 * viewH) * (vh / viewH) + 28); // scroll until the whole book and ribbon show
+    // the closed book is drawn at the open reader's page size, so opening it only pans, never zooms
+    viewH = (vh * PH) / reader.target().ph;
+    const upp = viewH / vh, below = head ? head.offsetTop + head.offsetHeight + 10 : 0; // world units per px; clear of the header
+    // camera height: BH/2 puts the cover's top edge mid-screen (the start); the end shows the whole book, centred if it fits under the header
+    const yEnd = Math.max(0, below + BH / 2 / upp - vh / 2) * upp;
+    span = Math.max(1, (BH / 2 - yEnd) / upp); // scrolls 1:1 with the page
     hero.style.height = vh + span + "px";
-    scrollZ = viewH / 2 / TAN;
-    stage.style.setProperty("--top", Math.min(82, (f0 + 2.05 / viewH) * 100).toFixed(2));
+    scrollZ = T / 2 + viewH / 2 / TAN; // measured from the page surface, like the open camera
+    stage.style.setProperty("--top", (50 + 5 / viewH).toFixed(2)); // the title sits on the cover's top edge
     dirty = true;
   }
   let lastY = -1, mistA = 1;
@@ -148,7 +144,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     if (y === lastY) return;
     lastY = y; dirty = true;
     const p = y / span;
-    scrollY0 = (0.5 - f0) * viewH - (y * viewH) / vh;
+    scrollY0 = BH / 2 - (y * viewH) / vh;
     title.style.transform = `translate3d(0,${-y}px,0)`;
     syms.style.setProperty("--sy", y.toFixed(1));
     stage.style.setProperty("--fog", (1 - smooth(0, 0.7, p)).toFixed(3));
@@ -156,27 +152,43 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     go.classList.toggle("on", p > 0.55);
   }
 
-  // ---------- open / close ----------
-  let openT = 0, dir = 0, where: Where = "first";
-  const camOpen = new THREE.Vector3();
-  let shift = 0;
-  function open(to: Where) {
-    if (dir || reader.isOpen) return;
-    if (!built || !visible) { reader.open(to); return; } // not on screen: skip the cover animation
-    where = to;
-    const t = reader.target(), r = canvas.getBoundingClientRect();
-    const ppu = t.pw / PW, view = vh / ppu; // px per world unit on the page plane
-    shift = t.spread ? BW / 2 : 0;
-    const wx = t.spread ? 0 : 0.025; // world x of the gutter (spread) or the page centre (single)
-    // line up the page tops: page 1 is laid out from the top, so a taller phone page only adds photo at the bottom
-    const top = t.cy - t.ph / 2 - r.top;
-    camOpen.set(wx - (t.cx - r.left - vw / 2) / ppu, PH / 2 + (top - vh / 2) / ppu, T / 2 + view / 2 / TAN);
-    root.classList.add("booking");
-    dir = 1;
-    if (reduce) openT = 0.999;
-    kick();
+  // ---------- open / close: the HTML book takes over at the click, so there is never a swap between two books ----------
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  /** The closed book's rect on the canvas (without its ribbon), for the camera as it stands. */
+  function rectOf() {
+    box.makeEmpty();
+    for (const o of book.children) if (o !== ribbon) box.expandByObject(o);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
+      const x = ((v.x + 1) / 2) * vw, y = ((1 - v.y) / 2) * vh;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return new DOMRect(x0, y0, x1 - x0, y1 - y0);
   }
-  reader.onClose = () => { if (!built || openT === 0) return; dir = -1; if (reduce) openT = 0.001; kick(); };
+  const show = (on: boolean) => { for (const o of book.children) if (o !== ribbon) o.visible = on; renderer.shadowMap.needsUpdate = dirty = true; };
+  let veil = 0; // when the reader's backdrop has covered the hero and the mist can stop
+  function open(to: Where) {
+    if (reader.isOpen) return;
+    if (!built || !visible || reduce || to !== "first") { reader.open(to); return; }
+    const at = rectOf(), c = canvas.getBoundingClientRect(), y = camera.position.y, was = smokes.map((m) => m.visible);
+    // snapshot front-on and centred, so the whole cover is in frame even while it is half below the fold.
+    // All in one task: the screen never shows this frame.
+    camera.position.y = 0; camera.updateMatrixWorld();
+    for (const m of smokes) m.visible = false;
+    renderer.render(scene, camera);
+    const r = rectOf(), k = canvas.width / vw, cover = document.createElement("canvas");
+    cover.width = Math.round(r.width * k); cover.height = Math.round(r.height * k);
+    cover.getContext("2d")!.drawImage(canvas, r.x * k, r.y * k, r.width * k, r.height * k, 0, 0, cover.width, cover.height);
+    camera.position.y = y; camera.updateMatrixWorld();
+    smokes.forEach((m, i) => (m.visible = was[i]));
+    show(false);
+    renderer.render(scene, camera);
+    root.classList.add("booking");
+    veil = performance.now() + 700;
+    reader.open("first", { cover, at: new DOMRect(at.x + c.left, at.y + c.top, at.width, at.height) });
+  }
+  reader.onClose = () => { if (!built) return; show(true); root.classList.remove("booking"); lastY = -1; kick(); };
 
   // ---------- pointer: the book is the button ----------
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -186,11 +198,11 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     ray.setFromCamera(ndc, camera);
     return built && ray.intersectObject(book, true).length > 0;
   };
-  canvas.addEventListener("click", (e) => { if (!dir && openT === 0 && hit(e)) open("first"); });
+  canvas.addEventListener("click", (e) => { if (hit(e)) open("first"); });
   let hov = 0;
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || hov) return;
-    hov = requestAnimationFrame(() => { hov = 0; canvas.style.cursor = openT === 0 && hit(e) ? "pointer" : ""; });
+    hov = requestAnimationFrame(() => { hov = 0; canvas.style.cursor = !reader.isOpen && hit(e) ? "pointer" : ""; });
   });
 
   // ---------- loop: renders only when something changed, steps quality down to hold 60fps ----------
@@ -198,18 +210,9 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   function kick() { if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
   function tick(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (dir) {
-      openT = Math.min(1, Math.max(0, openT + (dir * dt) / OPEN_S));
-      renderer.shadowMap.needsUpdate = dirty = true;
-      if (openT >= 1 && dir > 0) { dir = 0; openT = 1; reader.open(where); }
-      if (openT <= 0 && dir < 0) { dir = 0; openT = 0; root.classList.remove("booking"); lastY = -1; }
-    }
     follow();
-    const e = ease(openT);
-    hinge.rotation.y = -Math.PI * ease(smooth(0.06, 0.86, openT));
-    book.position.x = shift * e;
-    camera.position.set(lerp(0, camOpen.x, e), lerp(scrollY0, camOpen.y, e), lerp(scrollZ, camOpen.z, e));
-    const a = mistA * (1 - e), mist = a > 0.005 && !reduce;
+    camera.position.set(0, scrollY0, scrollZ);
+    const a = reader.isOpen && now > veil ? 0 : mistA, mist = a > 0.005 && !reduce; // nothing moves behind an open book
     if (mist) time += dt;
     for (const s of smokes) { s.material.uniforms.uTime.value = time; s.material.uniforms.uOpacity.value = a; s.visible = a > 0.005; }
     if (dirty || mist) { renderer.render(scene, camera); dirty = false; }
@@ -217,7 +220,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     acc += dt; frames++;
     if (frames === 30) { if (acc / frames > 0.0185 && dpr > 1) { slow++; if (slow > 1) { dpr = Math.max(1, dpr - 0.25); resize(); slow = 0; } } else slow = 0; acc = 0; frames = 0; }
     // keep ticking only while something moves; scroll, resize and clicks wake the loop again
-    if ((mist || dir !== 0) && visible && !document.hidden) requestAnimationFrame(tick);
+    if (mist && visible && !document.hidden) requestAnimationFrame(tick);
     else running = false;
   }
   addEventListener("scroll", kick, { passive: true });

@@ -44,10 +44,8 @@ test("the shipped data file is B.Tech only, well formed, and every photo exists"
   assert.ok(raw.every((r) => r.program === "B.Tech"), "a non-B.Tech record is in students.json");
   const list = fromSnapshot(raw);
   assert.equal(list.length, raw.length, "a record was rejected as malformed");
-  for (const s of list) {
-    assert.ok(s.photo, `${s.id} has no photo`);
-    readFileSync(`public/${s.photo}`); // throws if missing
-  }
+  // photos are optional (blank until a student sends theirs), but every one that is named must ship
+  for (const s of list) for (const f of [s.photo, s.passport, ...(s.gallery ?? [])]) if (f) readFileSync(`public/${f}`); // throws if missing
 });
 
 // ---------- snapshot hygiene ----------
@@ -62,6 +60,23 @@ test("snapshot: hidden questions, bad ids, outside photo urls and duplicates are
   assert.equal(rest.length, 1);
   assert.equal(rest[0].id, "remote"); assert.equal(rest[0].photo, null);
   assert.deepEqual(fromSnapshot({ not: "a list" }), []);
+});
+
+test("snapshot: roll, links and photos keep only well-formed values; email addresses never get in", () => {
+  const [s] = fromSnapshot([rec({
+    roll: "22CS01065", passport: "https://evil.example/x.jpg", gallery: ["faces/009.webp", "javascript:alert(1)"],
+    links: { github: "https://github.com/MSreeGaneshNaik", instagram: "javascript:alert(1)", linkedin: "https://evil.example/in/x", phone: "+919000000000", email: "a@b.c" },
+  })]);
+  assert.equal(s.roll, "22CS01065");
+  assert.equal(s.passport, undefined);
+  assert.deepEqual(s.gallery, ["faces/009.webp", ""]);
+  assert.deepEqual(s.links, { github: "https://github.com/MSreeGaneshNaik", phone: "+919000000000" });
+  assert.equal(fromSnapshot([rec({ roll: "22cs01065'><b>" })])[0].roll, undefined);
+});
+
+test("search: a roll number finds its student", () => {
+  const idx = createIndex([student({ id: "a", name: "A", roll: "22CS01065" }), student({ id: "b", name: "B" })]);
+  assert.deepEqual(idx.find("22cs01065").map((h) => h.student.id), ["a"]);
 });
 
 test("branch names are canonical", () => {
@@ -126,12 +141,15 @@ test("book: chapters run CSE first, and every portrait sits on a left page facin
 
 test("pages: nothing inside a page reuses a page-type class (a .toc list once stretched the whole Contents page)", () => {
   const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
-  const book = bookFrom(yb.groups), types = new Set(book.pages.map((p) => p.t)), seen = new Set<string>();
+  const book = bookFrom(yb.groups), types = new Set(book.pages.map((p) => p.t));
+  // site.css styles the landing page globally; its .chip once squeezed the "Find me online" links
+  const site = new Set([...readFileSync("src/styles/site.css", "utf8").matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   book.pages.forEach((p, i) => {
-    if (seen.has(p.t)) return;
-    seen.add(p.t);
     for (const [, cls] of render(book, i, yb.students).matchAll(/class="([^"]+)"/g))
-      for (const c of cls.split(" ")) assert.ok(!types.has(c as never), `a "${p.t}" page has an element with class ${c}`);
+      for (const c of cls.split(" ")) {
+        assert.ok(!types.has(c as never), `a "${p.t}" page has an element with class ${c}`);
+        assert.ok(!site.has(c), `a "${p.t}" page uses class ${c}, which site.css also styles`);
+      }
   });
 });
 
