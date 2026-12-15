@@ -99,7 +99,9 @@ export class Reader {
     this.cur = this.toCur(this.index(where));
     this.paint();
     document.documentElement.classList.add("reading");
-    this.el.classList.toggle("from", !!from);
+    // the backdrop always fades in over the page first; without a 3D snapshot the book then rises in on its own
+    this.el.classList.add("from");
+    this.el.classList.toggle("rise", !from);
     this.el.classList.add("on");
     if (from) this.unfold(from);
     try { history.pushState({ yb: 1 }, ""); } catch {} // the back gesture closes the book; a sandboxed frame may refuse
@@ -111,7 +113,7 @@ export class Reader {
     this.queued = 0;
     this.stopUnfold?.();
     if (this.t) this.settle(false);
-    this.el.classList.remove("from");
+    this.el.classList.remove("from", "rise");
     if (this.reading) { this.reading = false; this.el.classList.remove("rd"); this.sheet.replaceChildren(); }
     this.el.classList.remove("on");
     document.documentElement.classList.remove("reading");
