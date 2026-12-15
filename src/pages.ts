@@ -40,8 +40,13 @@ const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"
 export const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
 const sym = (key: string) => `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[key]}</svg>`;
 const YEARBOOK = "YEARBOOK 2026. ".repeat(8);
+/** Endpaper diamonds on a 100 x 137 page: two families of 45° lines, 3.4 units apart. */
+let LATTICE = "";
+for (let k = -137; k < 237; k += 3.4 * Math.SQRT2) LATTICE += `M${k.toFixed(2)} 0l137 137M${k.toFixed(2)} 0l-137 137`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/></svg>';
+
+const profiles = (n: number) => `${n} profile${n === 1 ? "" : "s"}`;
 
 /** One row per student; used by the search page and its live filter. */
 export function hitRows(list: Student[], at: Map<string, number>) {
@@ -54,20 +59,20 @@ export function render(book: Book, i: number, all: Student[]): string {
   const pno = i > 1 ? `<span class="pno">${i}</span>` : "";
   switch (p.t) {
     case "end":
-      return `<div class="ein"><img src="assets/emblem.webp" alt="" width="560" height="518"><p class="e1">Yearbook 2026</p><p class="e2">Class of 2022 · IIT Bhubaneswar</p></div>`;
+      return `<svg class="lat" viewBox="0 0 100 137" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="${LATTICE}"/></svg><div class="ein"><img src="assets/emblem.webp" alt="" width="560" height="518"><p class="e1">Yearbook 2026</p><p class="e2">Class of 2022 · IIT Bhubaneswar</p></div>`;
     case "first":
       return `<i class="grain"></i>
 <img class="em" src="assets/emblem-maroon.webp" alt="IIT Bhubaneswar emblem" width="560" height="518"><img class="lg" src="assets/p1-logo.webp" alt="" width="240" height="240">
 <p class="cls">Class of</p>
-<div class="yr" aria-label="2022"><span class="ol a" aria-hidden="true">2022</span><span class="fill">2022</span><span class="ol b" aria-hidden="true">2022</span></div>
+<div class="yr" aria-label="2022"><span class="ol lt" aria-hidden="true">2022</span><span class="fill">2022</span><span class="ol rt" aria-hidden="true">2022</span></div>
 <div class="band t" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
 <div class="band sl" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
 <div class="band sr" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
 <div class="photo"><img src="assets/p1-photo.webp" alt="Sunlight through the windows of an empty hall" width="900" height="923"><i class="sweep"></i></div>`;
     case "toc":
-      return `<div class="pin"><p class="kick">Yearbook 2026</p><h2 class="ptitle">Contents</h2><ol class="toc">
-<li><button type="button" data-go="3"><span class="ti">${SEARCH_ICON}</span><span class="tn">Find a classmate<small>Search every name</small></span><b>3</b></button></li>
-${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><button type="button" data-go="${n}"><span class="ti">${sym(b.key)}</span><span class="tn">${esc(b.name)}<small>B.Tech · ${esc(b.short)}</small></span><b>${n}</b></button></li>`; }).join("")}
+      return `<div class="pin"><p class="kick">Yearbook 2026</p><h2 class="ptitle">Contents</h2><ol class="chs">
+<li><button type="button" data-go="3"><span class="ti">${SEARCH_ICON}</span><span class="tn">Find a classmate<small>Search every name</small></span></button></li>
+${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><button type="button" data-go="${n}"><span class="ti">${sym(b.key)}</span><span class="tn">${esc(b.name)}<small>B.Tech · ${esc(b.short)}</small></span><b>${profiles(g.students.length)}</b></button></li>`; }).join("")}
 </ol><p class="tnote">Tap a chapter to open it, or turn the page.</p></div>${pno}`;
     case "find":
       return `<div class="pin"><h2 class="ptitle sm">Find a classmate</h2><label class="srch">${SEARCH_ICON}<input type="search" placeholder="Name or nickname" aria-label="Search the yearbook" autocomplete="off" spellcheck="false"></label><ul class="hits">${hitRows(all, book.at)}</ul></div>${pno}`;

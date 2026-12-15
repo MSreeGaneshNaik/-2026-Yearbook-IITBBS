@@ -6,7 +6,7 @@ import {
   clean, fromSnapshot, compareStudents, groupByBranch, createIndex, buildYearbook, loadYearbook,
   canonicalBranch, isBTech, type Student,
 } from "../src/core";
-import { bookFrom, branchOf } from "../src/pages";
+import { bookFrom, branchOf, render } from "../src/pages";
 import { fold, mul } from "../src/flip";
 
 const rec = (o: Record<string, unknown> = {}) => ({
@@ -121,6 +121,17 @@ test("book: chapters run CSE first, and every portrait sits on a left page facin
     assert.equal(i % 2, 0, `${p.s.name}'s portrait is on a right page`); // spread n shows pages 2n and 2n+1
     const next = book.pages[i + 1];
     assert.ok(next.t === "ans" && next.s === p.s);
+  });
+});
+
+test("pages: nothing inside a page reuses a page-type class (a .toc list once stretched the whole Contents page)", () => {
+  const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
+  const book = bookFrom(yb.groups), types = new Set(book.pages.map((p) => p.t)), seen = new Set<string>();
+  book.pages.forEach((p, i) => {
+    if (seen.has(p.t)) return;
+    seen.add(p.t);
+    for (const [, cls] of render(book, i, yb.students).matchAll(/class="([^"]+)"/g))
+      for (const c of cls.split(" ")) assert.ok(!types.has(c as never), `a "${p.t}" page has an element with class ${c}`);
   });
 });
 
