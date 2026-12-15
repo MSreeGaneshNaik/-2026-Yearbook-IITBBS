@@ -23,7 +23,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/desktop-dark.webp">
-  <img alt="On a desktop, the portrait sits beside a bento grid of every answer and the printed page" src="docs/readme/desktop-light.webp" width="100%">
+  <img alt="On a desktop, the portrait sits beside a bento grid of every answer and the branch object" src="docs/readme/desktop-light.webp" width="100%">
 </picture>
 
 <picture>
