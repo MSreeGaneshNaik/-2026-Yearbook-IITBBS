@@ -1,16 +1,17 @@
 // The landing piece: a 3D yearbook in CSS 3D, driven by springs.
 // Click or Enter opens the cover to the introduction and the rules; again turns to the contents.
 import { Spring, animate } from "./spring";
+import { wheelMark } from "./mark";
 import { h } from "./dom";
 
-export function mountBook(host: HTMLElement, cover: string, stats: { pages: number; branches: number }) {
+export function mountBook(host: HTMLElement, cover: string) {
   const leaves: HTMLElement[] = [];
   const face = (cls: string, ...kids: (Node | string)[]) => h("div", { class: "face " + cls }, ...kids);
 
   const intro = face("page back",
     h("p", { class: "folio" }, "Introduction"),
     h("h2", {}, "Four years, one batch"),
-    h("p", {}, `This is the class of 2026 at IIT Bhubaneswar, in its own words. ${stats.pages} pages across ${stats.branches} branches: the memories, the confessions, the lessons and the people who got each other through it.`),
+    h("p", {}, "These are the graduates of 2026 from IIT Bhubaneswar, in their own words: the memories, the confessions, the lessons and the people who got each other through it."),
     h("p", {}, "Every page here was written by the person on it. Nothing was edited except the typos the scanner made."),
   );
   const rules = face("page front",
@@ -37,7 +38,7 @@ export function mountBook(host: HTMLElement, cover: string, stats: { pages: numb
   const last = face("page front end",
     h("p", { class: "folio" }, "Class of 2026"),
     h("h2", {}, "Turn the page"),
-    h("a", { class: "btn", href: "#students" }, "Open the yearbook"),
+    h("a", { class: "seal-btn", href: "#students" }, wheelMark(40, true), h("span", {}, h("b", {}, "Enter the yearbook"), h("small", {}, "IIT Bhubaneswar · Class of 2026"))),
   );
 
   const coverImg = h("img", { src: cover, alt: "", width: "1557", height: "1999", decoding: "async", fetchpriority: "high" });

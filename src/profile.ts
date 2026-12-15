@@ -1,9 +1,10 @@
 // One person's page, in two states.
 // Cover (design H): a misty full-bleed portrait with the name in light caps and one pill, "Read the page".
 // Reading (design J): the card morphs, graphite and champagne, photo up top, answers rising underneath.
-import { h, asset } from "./dom";
+import { h, asset, ui } from "./dom";
 import { QUESTIONS, SHORT, type AnswerKey, type Student } from "./types";
 import { kindsFor, objectIcon } from "./objects";
+import { loadStudio } from "./physics";
 
 const ORDER: AnswerKey[] = ["life_lesson", "precious_memory", "will_miss", "best_about_batch", "funny_moment", "personality_change", "confession", "partners_in_crime"];
 let dlg: HTMLDialogElement | null = null;
@@ -14,8 +15,8 @@ const desk = matchMedia("(min-width: 960px)");
 desk.addEventListener("change", () => { const b = dlg?.querySelector<HTMLElement>(".p-body"); if (b) b.inert = !desk.matches && !reading; });
 
 function firstSentence(t: string, max = 90) {
-  const f = t.split(/(?<=[.!?])\s/)[0];
-  return f.length > max ? f.slice(0, max - 2) + "…" : f;
+  const f = Array.from(t.split(/(?<=[.!?])\s/)[0]); // code points, so an emoji is never cut in half
+  return f.length > max ? f.slice(0, max - 2).join("") + "…" : f.join("");
 }
 
 export function closeProfile() {
@@ -59,7 +60,7 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   if (fresh) reading = false;
 
   const name = s.nickname || s.name;
-  const quote = firstSentence(s.answers.precious_memory || s.answers.will_miss || s.answers.life_lesson || "");
+  const quote = firstSentence(s.answers.confession || "");
   const photoSrc = asset(s.photo);
   const photo = s.photo ? h("img", { class: "p-img", src: photoSrc, alt: s.name, decoding: "async", width: "408", height: "540" }) : h("div", { class: "p-img nophoto" }, s.name[0] ?? "");
   const printed = s.pageImage ? h("img", { class: "printed", src: asset(s.pageImage), alt: `Printed page ${s.page}: ${s.name}`, loading: "lazy", decoding: "async", width: "1080", height: "1387" }) : null;
@@ -67,9 +68,9 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   // cover state
   const top = h("div", { class: "p-top" },
     s.photo ? h("img", { src: photoSrc, alt: "", width: "56", height: "56" }) : h("span", { class: "sr-dot" }, s.name[0]),
-    h("div", {}, h("p", { class: "cap" }, s.name), h("p", { class: "muted" }, `${s.program} ${s.branch}. Page ${s.page ?? "new"} of the class of 2026.`)));
+    h("div", {}, h("p", { class: "cap" }, s.name), h("p", { class: "muted" }, `${s.program} · ${s.branch} · Class of 2026`)));
   const coverTitle = h("div", { class: "p-cover-title" }, h("h2", { id: "p-name" }, name), quote ? h("p", {}, quote) : null);
-  const badge = h("p", { class: "p-badge" }, s.page ? `p. ${s.page}` : "new");
+  const badge = h("p", { class: "p-badge" }, "’26");
   const read = h("button", { type: "button", class: "p-read", "aria-expanded": "false" }, "Read the page");
   read.addEventListener("click", () => setReading(true));
 
@@ -88,9 +89,9 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   }
   // desktop-only tiles: the stream's studio object and the printed page
   const kind = kindsFor(s.branch)[0];
-  grid.append(h("div", { class: "p-card obj-tile desk-only", "aria-hidden": "true" },
-    h("img", { class: `obj obj-${kind}`, src: objectIcon(kind, 192), alt: "", width: "120", height: "120" }),
-    h("p", { class: "cap" }, `the ${kind}`)));
+  const objImg = h("img", { class: `obj obj-${kind}`, src: objectIcon(kind, 192), alt: "", width: "120", height: "120" }) as HTMLImageElement;
+  grid.append(h("div", { class: "p-card obj-tile desk-only", "aria-hidden": "true" }, objImg, h("p", { class: "cap" }, `the ${kind}`)));
+  if (desk.matches) void loadStudio().then((st) => { const c = st?.render(kind, 192); if (c) objImg.src = c.toDataURL("image/png"); });
   body.insertBefore(grid, body.children[1] ?? null);
   for (const t of s.testimonials ?? []) body.append(h("section", { class: "p-card wide" }, h("h3", { class: "cap" }, `From ${t.from}`), h("p", {}, t.text)));
   if (!Object.keys(s.answers).length) body.append(h("section", { class: "p-card wide" }, h("p", {}, "This page speaks in pictures. Open the printed page to see it as designed.")));
@@ -115,7 +116,9 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
 
   dlg.setAttribute("aria-labelledby", "p-name");
   dlg.classList.remove("print");
+  const deskBar = ui.header?.(); deskBar?.classList.add("p-header");
   dlg.replaceChildren(
+    ...(deskBar ? [deskBar] : []),
     top,
     h("div", { class: "p-photo" }, photo, h("div", { class: "p-mist" }), coverTitle, badge, readTitle, printed),
     body,

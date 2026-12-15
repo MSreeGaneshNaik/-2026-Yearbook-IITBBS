@@ -18,3 +18,6 @@ export const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode =
 const BASE = import.meta.env.BASE_URL;
 /** Local files resolve against the site base; only https URLs from the sheet pass through. */
 export const asset = (p: string | null | undefined) => (p ? (/^https:\/\//.test(p) ? p : BASE + p) : "");
+
+/** Shared UI factories set by main.ts, so modules it imports can reuse them without a circular import. */
+export const ui: { header: null | (() => HTMLElement) } = { header: null };

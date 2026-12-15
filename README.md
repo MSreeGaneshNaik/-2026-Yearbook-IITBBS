@@ -35,22 +35,22 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/live-dark.webp">
-  <img alt="Google Form, then the response sheet, then a public tab, then the yearbook, in about five minutes" src="docs/readme/live-light.webp" width="100%">
+  <img alt="Google Form, then the response sheet, then a public tab, then the yearbook, within minutes" src="docs/readme/live-light.webp" width="100%">
 </picture>
 
-Open the class form from the site and sign in with your institute email. Once the owner approves your entry, it shows on the yearbook within about five minutes. Send the form again to fix a typo; the newest entry wins. Your phone number and personal Gmail stay in the private sheet and never reach the site.
+Open the class form from the site and sign in with your institute email. Once the owner approves your entry, it shows on the yearbook within a few minutes. Send the form again to fix a typo; the newest entry wins. Your phone number and personal Gmail stay in the private sheet and never reach the site.
 
 ## Under the hood
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/stack-dark.webp">
-  <img alt="One owner, no backend, a 44 KB Rust physics engine, 90 fps, no framework" src="docs/readme/stack-light.webp" width="100%">
+  <img alt="One owner, no backend, Rust physics, three.js objects, no framework" src="docs/readme/stack-light.webp" width="100%">
 </picture>
 
 | | |
 | --- | --- |
-| **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are simulated by a dependency-free Rust engine compiled to WebAssembly. Light mode drops them, dark mode lets them float. |
-| **Speed** | Only `transform` and `opacity` animate. Frame time is measured live and quality steps down before it ever drops below 60 fps. |
+| **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are real 3D models rendered with three.js, with hairline crease edges, then simulated by a dependency-free Rust engine compiled to WebAssembly. Light mode drops them, dark mode lets them float. |
+| **Speed** | Only `transform` and `opacity` animate. Frame time is measured live and quality steps down before motion ever stutters. |
 | **Safety** | Fully static. A strict Content Security Policy, every student field inserted as plain text, photos limited to Google Drive, actions pinned to exact commits, and CODEOWNERS on every file. |
 | **Order** | B.Tech, Dual Degree, M.Tech, then M.Sc. Inside each, by branch, then by name. |
 
@@ -118,7 +118,7 @@ The script prints the GPU it used and writes `docs/readme/*.webp`. The layouts l
 <details>
 <summary><b>Content</b></summary>
 
-- `public/data/students.json` holds 199 students, read from the printed PDF by OCR. The printed page image is the source of truth, so fix any typos here.
+- `public/data/students.json` holds every student, read from the printed PDF by OCR. The printed page image is the source of truth, so fix any typos here.
 - `public/pages`, `thumbs` and `faces` hold the page renders and photo crops.
 - The book's introduction and rules are in `src/book.ts`.
 </details>
