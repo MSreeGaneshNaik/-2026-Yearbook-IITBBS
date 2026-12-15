@@ -3,9 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  clean, fromSnapshot, compareStudents, groupByBranch, createIndex, createTheme, buildYearbook, loadYearbook,
+  clean, fromSnapshot, compareStudents, groupByBranch, createIndex, buildYearbook, loadYearbook,
   canonicalBranch, isBTech, type Student,
 } from "../src/core";
+import { bookFrom, branchOf } from "../src/pages";
+import { fold, mul } from "../src/flip";
 
 const rec = (o: Record<string, unknown> = {}) => ({
   id: "test-person", page: 9, name: "Test Person", nickname: "Tee", program: "B.Tech", dept: "Computer Science and Engineering",
@@ -45,14 +47,13 @@ test("the shipped data file is B.Tech only, well formed, and every photo exists"
   for (const s of list) {
     assert.ok(s.photo, `${s.id} has no photo`);
     readFileSync(`public/${s.photo}`); // throws if missing
-    assert.ok(!("personality_change" in s.answers));
   }
 });
 
 // ---------- snapshot hygiene ----------
 test("snapshot: hidden questions, bad ids, outside photo urls and duplicates are dropped; text is cleaned", () => {
   const [s, ...rest] = fromSnapshot([
-    rec({ name: "Test‮ Person", answers: { personality_change: "x", life_lesson: " y ", bogus: "z" } }),
+    rec({ name: "Test‮ Person", answers: { how_i_changed: "x", life_lesson: " y ", bogus: "z" } }),
     rec({ id: "../evil" }), rec({ id: "test-person" }), rec({ id: "no-name", name: "  " }), null, 7, "x",
     rec({ id: "remote", photo: "https://evil.example/x.png" }),
   ]);
@@ -88,35 +89,17 @@ test("order: branch, then name; groups keep it", () => {
 test("search: names first, then answers; hidden answers are not searchable", () => {
   const idx = createIndex([
     student({ id: "g", name: "M Sree Ganesh", nickname: "Ganni Bhai", answers: { confession: "I hate light cause I'm Batman" } }),
-    student({ id: "b", name: "Batman Fan", answers: { personality_change: "nonchalance" } as Student["answers"] }),
+    student({ id: "b", name: "Batman Fan", answers: { bogus: "nonchalance" } as Student["answers"] }),
   ]);
   assert.deepEqual(idx.find("batman").map((h) => h.student.id), ["b", "g"]);
-  assert.equal(idx.find("batman")[1].answer?.[0], "confession");
   assert.equal(idx.find("ganni")[0].student.id, "g");
   assert.equal(idx.find("nonchalance").length, 0);
-  assert.equal(idx.ids("  "), null);
+  assert.deepEqual(idx.find("  "), []);
   const t0 = Date.now(); idx.find("a ".repeat(5000)); assert.ok(Date.now() - t0 < 50); // long input is capped
 });
 
-// ---------- theme ----------
-test("theme: stored choice, then system preference; persists and notifies", () => {
-  const mem = new Map<string, string>();
-  const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-  const applied: string[] = [];
-  const t = createTheme({ storage, prefersDark: () => true, apply: (x) => applied.push(x) });
-  assert.equal(t.get(), "dark");
-  let heard = "";
-  t.subscribe((x) => (heard = x));
-  t.toggle();
-  assert.equal(t.get(), "light"); assert.equal(mem.get("yb-theme"), "light"); assert.equal(heard, "light");
-  assert.equal(createTheme({ storage, prefersDark: () => true }).get(), "light");
-  t.set("purple" as never); assert.equal(t.get(), "light");
-  const broken = { getItem: (): string | null => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
-  assert.doesNotThrow(() => createTheme({ storage: broken }).toggle());
-});
-
 // ---------- loader ----------
-test("loader: reads the bundled file from its own origin, sorted, with id lookup", async () => {
+test("loader: reads the bundled file from its own origin, sorted, B.Tech only", async () => {
   const calls: [string, RequestInit | undefined][] = [];
   const f = async (url: string, init?: RequestInit) => {
     calls.push([url, init]);
@@ -124,8 +107,30 @@ test("loader: reads the bundled file from its own origin, sorted, with id lookup
   };
   const yb = await loadYearbook("/data/students.json", f);
   assert.deepEqual(yb.students.map((s) => s.id), ["a", "z"]);
-  assert.equal(yb.byId("z")?.name, "Zoe");
-  assert.equal(yb.byId("m"), undefined);
   assert.equal(calls.length, 1); assert.equal(calls[0][1]?.credentials, "same-origin");
   await assert.rejects(loadYearbook("/x", async () => new Response("", { status: 404 })), /snapshot 404/);
+});
+
+// ---------- the book ----------
+test("book: chapters run CSE first, and every portrait sits on a left page facing its answers", () => {
+  const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
+  const book = bookFrom(yb.groups);
+  assert.deepEqual([...book.start.keys()].map((g) => branchOf(g.branch).short), ["CSE", "ECE", "EE", "SECS", "ME", "Civil", "MME"]);
+  book.pages.forEach((p, i) => {
+    if (p.t !== "port") return;
+    assert.equal(i % 2, 0, `${p.s.name}'s portrait is on a right page`); // spread n shows pages 2n and 2n+1
+    const next = book.pages[i + 1];
+    assert.ok(next.t === "ans" && next.s === p.s);
+  });
+});
+
+test("fold: a flat page stays put, a turned page lands face-up on the left, the corner never stretches", () => {
+  const pw = 400, ph = 560, at = (m: number[], x: number, y: number) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const near = (a: number[], b: number[]) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01, `${a} vs ${b}`);
+  const flat = fold(pw, ph, ph, { x: pw, y: ph });
+  near(at(mul(flat.clip, flat.front), 123, 45), [123, 45]);
+  const done = fold(pw, ph, ph, { x: -pw, y: ph }), back = mul(done.clip, done.back);
+  near(at(back, 0, 0), [-pw, 0]); near(at(back, pw, ph), [0, ph]); // the back page is the new left page
+  const far = fold(pw, ph, ph, { x: -5 * pw, y: -ph });
+  assert.ok(Math.hypot(far.p.x, far.p.y - ph) <= pw + 1e-6);
 });

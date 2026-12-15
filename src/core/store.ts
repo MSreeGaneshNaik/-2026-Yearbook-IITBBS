@@ -22,8 +22,6 @@ export function buildYearbook(raw: unknown): Snapshot {
 export async function loadYearbook(snapshotUrl: string, f: Fetch = (u, i) => fetch(u, i)) {
   const r = await f(snapshotUrl, { credentials: "same-origin" });
   if (!r.ok) throw new Error(`snapshot ${r.status}`);
-  const snap = buildYearbook(await r.json());
-  const byId = new Map(snap.students.map((s) => [s.id, s]));
-  return { ...snap, byId: (id: string) => byId.get(id) };
+  return buildYearbook(await r.json());
 }
-export type Yearbook = Awaited<ReturnType<typeof loadYearbook>>;
+

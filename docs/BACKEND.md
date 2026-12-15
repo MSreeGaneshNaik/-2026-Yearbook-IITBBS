@@ -1,7 +1,7 @@
 # The yearbook's backend (there is no server)
 
 The site is static files on GitHub Pages. Its "backend" is a small data core in `src/core/` that any design can
-plug into. It has no DOM code, so the coming redesign can replace every visible part without touching it.
+plug into. It has no DOM code, so a design can change every visible part without touching it.
 
 ## Where the data comes from
 
@@ -9,7 +9,7 @@ plug into. It has no DOM code, so the coming redesign can replace every visible 
 Combined_YB_Final.pdf (the printed yearbook, OCR'd once)
   └─ public/data/students.json   B.Tech students only, one record per printed page
        └─ public/faces/*.webp    one portrait per student
-            └─ src/core          loadYearbook() → sorted list, branch groups, search index, id lookup
+            └─ src/core          loadYearbook() → sorted list, branch groups, search index
 ```
 
 There is **no form, no Google Sheet and no live submissions** (Boss, Dec 2026). The page only loads files from its own
@@ -25,29 +25,26 @@ owner can do that.
 | A record needs a lowercase slug id and a name; duplicates and malformed records are dropped | `snapshot.ts` |
 | Photos must be local `faces/…` files; any outside URL is ignored | `snapshot.ts` |
 | Text is NFC, stripped of control, zero-width and bidi-override characters, and length-capped (emoji are never cut in half) | `sanitize.ts` `clean` |
-| "How I changed" is dropped from every record, so it can't show or be searched | `schema.ts` `VISIBLE_ANSWERS` |
+| Only the questions in `VISIBLE_ANSWERS` survive, in profile order; "What changed in me" is one of them. Unknown keys are dropped | `schema.ts`, `snapshot.ts` |
 | Order: branch (`BRANCH_ORDER`), then name | `order.ts` |
 | Search covers names, nicknames, branch and the visible answers; queries are capped at 120 characters and 8 words | `search.ts` |
-| Theme: stored choice, then the system setting; storage failures never break the page | `theme.ts` |
 | The data file must load from the site's own origin | `store.ts` `loadYearbook` |
 
 `npm test` checks every row above, and also checks the shipped `students.json`: B.Tech only, every record valid,
 every photo present.
 
-The UI must render student text with `textContent` (the `h()` helper does), never `innerHTML`.
+The UI must escape student text before it joins HTML (`esc()` in `src/pages.ts`), or set it with `textContent`.
 
 ## Plugging in a design
 
 ```ts
-import { loadYearbook, browserTheme, VISIBLE_ANSWERS, SHORT } from "./core";
+import { loadYearbook, VISIBLE_ANSWERS, SHORT } from "./core";
 
-const theme = browserTheme();                     // light/dark, persisted, applied to <html data-theme>
-const yb = await loadYearbook(import.meta.env.BASE_URL + "data/students.json");
+const yb = await loadYearbook("data/students.json");
 
-render(yb.groups);                                // [{ branch, students }]
-yb.search.find("batman");                         // [{ student, score, answer?: [key, text] }]
-yb.byId("m-sree-ganesh");                         // a student, for #s-<id> routes
-theme.toggle(); theme.subscribe((t) => ...);
+render(yb.groups);                                // [{ branch, students }], CSE first
+yb.search.find("batman");                         // [{ student, score }]
+VISIBLE_ANSWERS.map((k) => SHORT[k]);             // card titles, in profile order
 ```
 
 A `Student` has `id`, `page?`, `name`, `nickname`, `program` (always `B.Tech`), `branch`, `dept?`, `photo` and
@@ -55,4 +52,4 @@ A `Student` has `id`, `page?`, `name`, `nickname`, `program` (always `B.Tech`), 
 
 ## Deploy
 
-`./scripts/deploy-gh-pages.sh` refuses uncommitted changes, runs the tests, builds and pushes the `gh-pages` branch.
+`./scripts/deploy-gh-pages.sh` refuses uncommitted or unpushed work, runs the tests, builds, and adds a commit to the `gh-pages` branch.

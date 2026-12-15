@@ -3,7 +3,7 @@
 
 export type AnswerKey =
   | "precious_memory" | "life_lesson" | "will_miss" | "best_about_batch"
-  | "funny_moment" | "partners_in_crime" | "confession";
+  | "funny_moment" | "partners_in_crime" | "confession" | "personality_change";
 
 export interface Student {
   /** Stable slug for routes, e.g. "m-sree-ganesh". */
@@ -24,29 +24,22 @@ export interface Student {
   answers: Partial<Record<AnswerKey, string>>;
 }
 
-export const QUESTIONS: Record<AnswerKey, string> = {
-  precious_memory: "Most precious memory of college life",
-  life_lesson: "One of the life lessons you learned in the Institute",
-  will_miss: "What will you miss the most about your college life?",
-  best_about_batch: "What's the best thing about your batch?",
-  funny_moment: "Any funny or weird moments you experienced in college life?",
-  partners_in_crime: "Comrade section of shelf, chapter: partners in crime",
-  confession: "Any confession",
-};
-
+/** Card titles on a profile. */
 export const SHORT: Record<AnswerKey, string> = {
-  precious_memory: "Precious memory",
-  life_lesson: "Life lesson",
-  will_miss: "Will miss",
-  best_about_batch: "Best about the batch",
+  confession: "Confession",
+  precious_memory: "Most precious memory",
+  will_miss: "What I will miss",
+  personality_change: "What changed in me",
+  life_lesson: "One life lesson",
+  best_about_batch: "Best thing about our batch",
   funny_moment: "Funniest moment",
   partners_in_crime: "Partners in crime",
-  confession: "Confession",
 };
 
-/** Questions shown anywhere on the site, in display order. ("How I changed" was removed, Dec 2026.) */
+/** Questions shown anywhere on the site, in the order a profile lists them (Boss's form order first). */
 export const VISIBLE_ANSWERS: readonly AnswerKey[] = [
-  "life_lesson", "precious_memory", "will_miss", "best_about_batch", "funny_moment", "confession", "partners_in_crime",
+  "confession", "precious_memory", "will_miss", "personality_change", "life_lesson",
+  "best_about_batch", "funny_moment", "partners_in_crime",
 ];
 
 /** The one program in the yearbook. */

@@ -1,60 +1,21 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp">
-  <img alt="Class of 2026, the IIT Bhubaneswar yearbook" src="docs/readme/hero-light.webp" width="100%">
-</picture>
+# Yearbook 2026 · Class of 2022 · IIT Bhubaneswar
 
-<p align="center">
-  <a href="https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/"><b>Open the yearbook&nbsp;→</b></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#for-the-owner">For the owner</a>
-</p>
+The B.Tech yearbook of IIT Bhubaneswar's Class of 2022, as a website: **https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/**
 
-<p align="center">The yearbook of the IIT Bhubaneswar graduates of 2026: a 3D book to open, every student's own page, and a pile of photos you can grab and throw.</p>
-
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/book-dark.webp">
-  <img alt="A 3D yearbook that opens with a tap to the introduction, the rules and the contents" src="docs/readme/book-light.webp" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/profiles-dark.webp">
-  <img alt="On a phone, the misty portrait card morphs into the graphite reading view" src="docs/readme/profiles-light.webp" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/desktop-dark.webp">
-  <img alt="On a desktop, the portrait sits beside a bento grid of every answer and the branch object" src="docs/readme/desktop-light.webp" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/search-dark.webp">
-  <img alt="Press slash and search names, nicknames and every answer" src="docs/readme/search-light.webp" width="100%">
-</picture>
-
-## What's inside
-
-- **The book.** A 3D yearbook on the home page. Tap it to open the introduction, the rules and the contents.
-- **Every B.Tech graduate.** Ordered by branch, then name. Each page opens as a misty portrait card; tap *Read the page* on a phone, or see every answer at once on a desktop.
-- **Search.** Press `/` anywhere to search names, nicknames and every answer.
-- **The pile.** Student photos and branch objects float behind the page, upright and slow. Grab one and throw it; tap a photo to open that student.
-- **Light and dark.** In light mode the pile settles to the floor, in dark mode it drifts up.
-- **Phones first.** A floating tab bar on phones (Home, Students, Search); the IIT Bhubaneswar emblem in the header.
-
-## Under the hood
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/stack-dark.webp">
-  <img alt="One owner, no backend, Rust physics, three.js objects, no framework" src="docs/readme/stack-light.webp" width="100%">
-</picture>
+A photoreal leather-bound book rises out of a soft mist as you scroll. Click it and the cover swings open into a
+book that fills the screen: page 1, the contents, then a chapter per branch (CSE, ECE, EE, SECS, ME, Civil, MME)
+and a spread for every graduate, a portrait on the left and their answers on the right. Pages curl over a real fold:
+drag a page or its corner, swipe on a phone, tap the edges, or use the arrow keys. A crowd of classmates walks along
+the footer.
 
 | | |
 | --- | --- |
-| **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are real 3D models rendered with three.js, with hairline crease edges, then simulated by a dependency-free Rust engine compiled to WebAssembly. They never spin: rotation is locked and air drag keeps them drifting slowly, the same at 60 Hz and 120 Hz. Light mode settles them, dark mode lets them float up. |
-| **Speed** | Only `transform` and `opacity` animate. Frame time is measured live and quality steps down before motion ever stutters. |
-| **Safety** | Fully static. A strict Content Security Policy, no outside data at all (the page only loads files from its own origin), every student field inserted as plain text, actions pinned to exact commits, and CODEOWNERS on every file. |
-| **Data** | B.Tech students only, straight from the printed yearbook (`public/data/students.json`). There is no form and no live sheet: to fix a page, edit that file. |
-| **Order** | By branch, then by name. |
+| **The book** | three.js, bundled and loaded after the page is usable. The leather, foil and page textures are baked by a Rust core compiled to WebAssembly, in a worker, so scrolling never waits for them. |
+| **The reader** | Plain HTML pages. Only the pages on screen and the one turning are in the document; the spreads on either side are rendered ahead with their photos decoded. A turn changes transforms and opacity only (`src/flip.ts`), so it runs on the compositor. |
+| **The footer** | Open Peeps (CC0, Pablo Stanley) walking past, stepped by the same Rust core and drawn on a canvas, only while it is on screen. |
+| **Speed** | The 3D scene renders only while something moves and steps its resolution down if frames run long; it stops entirely while you read. Under the open book nothing else is drawn. |
+| **Safety** | Fully static. A strict Content Security Policy, no outside requests (every file comes from this site), every student field escaped before it reaches the page, and CODEOWNERS on every file. |
+| **Data** | B.Tech students only, straight from the printed yearbook (`public/data/students.json`). There is no form: to fix a page, edit that file. Passport photos and Moments photos are blank until they are added. |
 
 ## For the owner
 
@@ -63,8 +24,8 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm test         # data core tests
+npm run dev      # http://localhost:5173 (run `npm run wasm` once first)
+npm test         # Rust core + data and book tests
 npm run build    # physics.wasm + dist/
 ```
 You need Node 22 and Rust, plus `rustup target add wasm32-unknown-unknown`.
@@ -73,13 +34,14 @@ You need Node 22 and Rust, plus `rustup target add wasm32-unknown-unknown`.
 <details>
 <summary><b>Deploy to GitHub Pages</b></summary>
 
-The site is served from the `gh-pages` branch. One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages`, folder `/ (root)` → Save.** It is live a minute later at the link above.
+The site is served from the `gh-pages` branch. One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages`, folder `/ (root)` → Save.**
 
-To publish a new version after changing anything:
+To publish a new version, commit and push, then:
 
 ```bash
 ./scripts/deploy-gh-pages.sh
 ```
+It refuses uncommitted or unpushed work and failing tests, and adds a commit to `gh-pages` (no force-push), so an older build can always be restored.
 
 Then lock the repository down, once:
 
@@ -92,27 +54,10 @@ Prefer automatic deploys on every push? Add [`docs/deploy.yml`](docs/deploy.yml)
 </details>
 
 <details>
-<summary><b>Re-render these README images</b></summary>
+<summary><b>Where things live</b></summary>
 
-Every image above is rendered from the real site at 2x, on your own GPU:
-
-```bash
-npx playwright install chromium   # once
-npm run build && npm run readme
-```
-The script prints the GPU it used and writes `docs/readme/*.webp`. The layouts live in [`docs/readme/src/panels.mjs`](docs/readme/src/panels.mjs).
+- `public/data/students.json`: every graduate, read from the yearbook PDF. Fix typos here.
+- `public/faces/`: the portrait crops. `public/assets/`: the emblem, page 1's photo and the footer crowd's sprite sheet.
+- `src/core/`: the data layer (see [docs/BACKEND.md](docs/BACKEND.md)). `src/pages.ts`: every page of the book. `src/reader.ts` and `src/flip.ts`: the page turns.
+- `src/hero.ts` and `src/textures.ts`: the 3D book. `physics/src/lib.rs`: the Rust core (leather surfaces and the crowd).
 </details>
-
-<details>
-<summary><b>Content</b></summary>
-
-- `public/data/students.json` holds every student, read from the yearbook PDF by OCR. Fix any typos here.
-- `public/faces` holds the photo crops; `public/pages/001.webp` is the book's cover.
-- `public/iitbbs.svg` is the IIT Bhubaneswar emblem as a vector (`iitbbs-watermark.svg` is the faint copy on the book's pages).
-- The book's introduction and rules are in `src/book.ts`.
-</details>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/footer-dark.webp">
-  <img alt="Four years, one batch. Class of 2026, IIT Bhubaneswar" src="docs/readme/footer-light.webp" width="100%">
-</picture>

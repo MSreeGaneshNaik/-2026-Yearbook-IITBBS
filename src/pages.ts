@@ -1,0 +1,111 @@
+// The book's pages as HTML. Every value that comes from the data file goes through esc() first.
+import { SHORT, VISIBLE_ANSWERS, type Student, type BranchGroup } from "./core";
+import { ICON } from "./icons";
+
+export const BRANCH: Record<string, { key: string; name: string; short: string }> = {
+  "Computer Science": { key: "cse", name: "Computer Science and Engineering", short: "CSE" },
+  "Electronics and Communication": { key: "ece", name: "Electronics and Communication Engineering", short: "ECE" },
+  "Electrical": { key: "ee", name: "Electrical Engineering", short: "EE" },
+  "Electrical and Computer Sciences": { key: "secs", name: "School of Electrical and Computer Sciences", short: "SECS" },
+  "Mechanical": { key: "me", name: "Mechanical Engineering", short: "ME" },
+  "Civil and Infrastructure": { key: "ce", name: "Civil Engineering", short: "Civil" },
+  "Metallurgy and Materials": { key: "mme", name: "Metallurgical and Materials Engineering", short: "MME" },
+};
+const OTHER = { key: "cse", name: "B.Tech", short: "B.Tech" };
+export const branchOf = (b: string) => BRANCH[b] ?? OTHER;
+
+/** Profile cards after the confession, in the schema's order (Boss's form first). */
+const CARDS = VISIBLE_ANSWERS.filter((k) => k !== "confession");
+
+export type Page =
+  | { t: "end" } | { t: "first" } | { t: "toc" } | { t: "find" }
+  | { t: "chap" | "roster"; g: BranchGroup }
+  | { t: "port" | "ans"; s: Student; g: BranchGroup };
+
+export interface Book { pages: Page[]; start: Map<BranchGroup, number>; at: Map<string, number> }
+
+/** Flat page list: inside cover, page 1, contents, search, then per branch an opener + roster and two pages per student. */
+export function bookFrom(groups: BranchGroup[]): Book {
+  const pages: Page[] = [{ t: "end" }, { t: "first" }, { t: "toc" }, { t: "find" }];
+  const start = new Map<BranchGroup, number>(), at = new Map<string, number>();
+  for (const g of groups) {
+    start.set(g, pages.length);
+    pages.push({ t: "chap", g }, { t: "roster", g });
+    for (const s of g.students) { at.set(s.id, pages.length); pages.push({ t: "port", s, g }, { t: "ans", s, g }); }
+  }
+  return { pages, start, at };
+}
+
+const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+export const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+const sym = (key: string) => `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[key]}</svg>`;
+const YEARBOOK = "YEARBOOK 2026. ".repeat(8);
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/></svg>';
+
+/** One row per student; used by the search page and its live filter. */
+export function hitRows(list: Student[], at: Map<string, number>) {
+  if (!list.length) return '<li class="none">No one by that name in this book.</li>';
+  return list.map((s) => `<li><button type="button" data-go="${at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><em>${esc(branchOf(s.branch).short)}</em><b>${at.get(s.id)}</b></button></li>`).join("");
+}
+
+export function render(book: Book, i: number, all: Student[]): string {
+  const p = book.pages[i];
+  const pno = i > 1 ? `<span class="pno">${i}</span>` : "";
+  switch (p.t) {
+    case "end":
+      return `<div class="ein"><img src="assets/emblem.webp" alt="" width="560" height="518"><p class="e1">Yearbook 2026</p><p class="e2">Class of 2022 · IIT Bhubaneswar</p></div>`;
+    case "first":
+      return `<i class="grain"></i>
+<img class="em" src="assets/emblem-maroon.webp" alt="IIT Bhubaneswar emblem" width="560" height="518"><img class="lg" src="assets/p1-logo.webp" alt="" width="240" height="240">
+<p class="cls">Class of</p>
+<div class="yr" aria-label="2022"><span class="ol a" aria-hidden="true">2022</span><span class="fill">2022</span><span class="ol b" aria-hidden="true">2022</span></div>
+<div class="band t" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
+<div class="band sl" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
+<div class="band sr" aria-hidden="true"><span class="mq">${YEARBOOK}</span></div>
+<div class="photo"><img src="assets/p1-photo.webp" alt="Sunlight through the windows of an empty hall" width="900" height="923"><i class="sweep"></i></div>`;
+    case "toc":
+      return `<div class="pin"><p class="kick">Yearbook 2026</p><h2 class="ptitle">Contents</h2><ol class="toc">
+<li><button type="button" data-go="3"><span class="ti">${SEARCH_ICON}</span><span class="tn">Find a classmate<small>Search every name</small></span><b>3</b></button></li>
+${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><button type="button" data-go="${n}"><span class="ti">${sym(b.key)}</span><span class="tn">${esc(b.name)}<small>B.Tech · ${esc(b.short)}</small></span><b>${n}</b></button></li>`; }).join("")}
+</ol><p class="tnote">Tap a chapter to open it, or turn the page.</p></div>${pno}`;
+    case "find":
+      return `<div class="pin"><h2 class="ptitle sm">Find a classmate</h2><label class="srch">${SEARCH_ICON}<input type="search" placeholder="Name or nickname" aria-label="Search the yearbook" autocomplete="off" spellcheck="false"></label><ul class="hits">${hitRows(all, book.at)}</ul></div>${pno}`;
+    case "chap": {
+      const b = branchOf(p.g.branch);
+      return `<div class="dsym">${sym(b.key)}</div><div class="mini m1">${sym(b.key)}</div><div class="mini m2">${sym(b.key)}</div>
+<div class="cin"><span class="tag"><b></b>B.Tech</span><h2 class="dshort">${esc(b.short)}</h2><p class="dname">${esc(b.name)}</p><p class="dclass">Class of 2022</p></div>${pno}`;
+    }
+    case "roster": {
+      const b = branchOf(p.g.branch);
+      return `<div class="pin"><p class="kick">B.Tech · ${esc(b.short)}</p><h2 class="ptitle sm">In this chapter</h2><ul class="names">${p.g.students.map((s) => `<li><button type="button" data-go="${book.at.get(s.id)}"><span>${esc(s.name)}${s.nickname ? `<small>“${esc(s.nickname)}”</small>` : ""}</span><b>${book.at.get(s.id)}</b></button></li>`).join("")}</ul></div>${pno}`;
+    }
+    case "port": {
+      const { s } = p, b = branchOf(s.branch);
+      return `<div class="pcard">${s.photo ? `<img src="${esc(s.photo)}" alt="Portrait of ${esc(s.name)}" width="408" height="656" decoding="async">` : ""}<div class="cap"><span class="tag"><b></b>B.Tech · ${esc(b.short)}</span><h2 class="name">${esc(s.name)}</h2>${s.nickname ? `<p class="nick">“${esc(s.nickname)}”</p>` : ""}</div></div>${pno}`;
+    }
+    case "ans": {
+      const { s } = p, b = branchOf(s.branch), a = s.answers;
+      const cards = CARDS.filter((k) => a[k]).map((k) => `<section class="card${(a[k] ?? "").length > 220 ? " w" : ""}"><h3 class="q"><i></i>${SHORT[k]}</h3><p class="a">${esc(a[k])}</p></section>`).join("");
+      return `<div class="scr">
+<section class="card confess"><span class="mark" aria-hidden="true">”</span><h3 class="q"><i></i>Confession</h3><p class="a">${esc(a.confession)}</p></section>
+<section class="card meta"><div class="pp">${PERSON}<span>Passport photo</span></div><dl>
+<div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd></dd></div><div><dt>Birthday</dt><dd></dd></div></dl></section>
+${cards ? `<div class="cards">${cards}</div>` : ""}
+<section class="mom"><h3 class="q"><i></i>Moments</h3><div class="gal"><figure class="ph" tabindex="0"><span>Group photo</span></figure><figure class="ph" tabindex="0"><span>Group photo</span></figure><figure class="ph" tabindex="0"><span>An image to remember forever</span></figure></div><p class="pnote">Photos coming soon.</p></section>
+</div>${pno}`;
+    }
+  }
+}
+
+/** Short label for the reader bar. */
+export function title(p: Page | undefined): string {
+  if (!p) return "";
+  switch (p.t) {
+    case "end": case "first": return "Yearbook 2026";
+    case "toc": return "Contents";
+    case "find": return "Find a classmate";
+    case "chap": case "roster": return branchOf(p.g.branch).name;
+    default: return p.s.name;
+  }
+}
