@@ -1,34 +1,58 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp">
-  <img alt="Class of 2026, IIT Bhubaneswar yearbook" src="docs/readme/hero-light.webp" width="100%">
+  <img alt="Class of 2026, the IIT Bhubaneswar yearbook" src="docs/readme/hero-light.webp" width="100%">
 </picture>
 
 <p align="center">
-  <a href="https://msreeganeshnaik.github.io/-2026-Yearbook-IITBBS/"><b>Open the yearbook</b></a>
-  &nbsp;·&nbsp; <a href="#add-your-page">Add your page</a>
-  &nbsp;·&nbsp; <a href="#for-the-owner">For the owner</a>
+  <a href="https://msreeganeshnaik.github.io/-2026-Yearbook-IITBBS/"><b>Open the yearbook&nbsp;→</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#add-your-page">Add your page</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#for-the-owner">For the owner</a>
 </p>
 
 <br>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/inside-dark.webp">
-  <img alt="What is inside: a 3D book, throwable physics, phone and desktop profiles, instant search" src="docs/readme/inside-light.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/book-dark.webp">
+  <img alt="A 3D yearbook that opens with a tap to the introduction, the rules and the contents" src="docs/readme/book-light.webp" width="100%">
 </picture>
 
-## What's inside
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/profiles-dark.webp">
+  <img alt="On a phone, the misty portrait card morphs into the graphite reading view" src="docs/readme/profiles-light.webp" width="100%">
+</picture>
 
-| | |
-| --- | --- |
-| **The book** | A 3D yearbook in the middle of the page. Tap it to open the cover, the introduction, the rules and the contents. |
-| **The pile** | Classmates' photos and an object for every stream (gears for mechanical, chips for ECE, keys for CSE, beams for civil), thrown around by a Rust physics engine compiled to WebAssembly. Light mode drops them; dark mode lets them float. |
-| **Profiles** | On a phone, the misty portrait card turns into the graphite reading view. On a desktop, every answer is visible at once, next to the printed page. |
-| **Search** | Press <kbd>/</kbd> and type a name, a nickname or any word from an answer. |
-| **Order** | B.Tech, Dual Degree, M.Tech, then M.Sc. Inside each, by branch, then by name. |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/desktop-dark.webp">
+  <img alt="On a desktop, the portrait sits beside a bento grid of every answer and the printed page" src="docs/readme/desktop-light.webp" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/search-dark.webp">
+  <img alt="Press slash and search names, nicknames and every answer" src="docs/readme/search-light.webp" width="100%">
+</picture>
 
 ## Add your page
 
-Fill in the class form (link on the site). Once your entry is approved, it shows on the site within about five minutes. You never need GitHub for this.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/live-dark.webp">
+  <img alt="Google Form, then the response sheet, then a public tab, then the yearbook, in about five minutes" src="docs/readme/live-light.webp" width="100%">
+</picture>
+
+Open the class form from the site and sign in with your institute email. Once the owner approves your entry, it shows on the yearbook within about five minutes. Send the form again to fix a typo; the newest entry wins. Your phone number and personal Gmail stay in the private sheet and never reach the site.
+
+## Under the hood
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/stack-dark.webp">
+  <img alt="One owner, no backend, a 44 KB Rust physics engine, 90 fps, no framework" src="docs/readme/stack-light.webp" width="100%">
+</picture>
+
+| | |
+| --- | --- |
+| **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are simulated by a dependency-free Rust engine compiled to WebAssembly. Light mode drops them, dark mode lets them float. |
+| **Speed** | Only `transform` and `opacity` animate. Frame time is measured live and quality steps down before it ever drops below 60 fps. |
+| **Safety** | Fully static. A strict Content Security Policy, every student field inserted as plain text, photos limited to Google Drive, actions pinned to exact commits, and CODEOWNERS on every file. |
+| **Order** | B.Tech, Dual Degree, M.Tech, then M.Sc. Inside each, by branch, then by name. |
 
 ## For the owner
 
@@ -59,14 +83,36 @@ An entry shows only after you type `yes` in its `approved` column. Every field i
 </details>
 
 <details>
-<summary><b>Deploy and lock down</b></summary>
+<summary><b>Deploy to GitHub Pages</b></summary>
 
-One-time setup: on GitHub, choose Add file → Create new file, name it `.github/workflows/deploy.yml`, and paste in the contents of [`docs/deploy.yml`](docs/deploy.yml). GitHub only lets you add workflow files yourself. Then set Settings → Pages → Source to GitHub Actions. From then on, every push to `main` builds and publishes the site. Then run, once:
+The site is served from the `gh-pages` branch. One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages`, folder `/ (root)` → Save.** It is live a minute later at the link above.
+
+To publish a new version after changing anything:
+
+```bash
+./scripts/deploy-gh-pages.sh
+```
+
+Then lock the repository down, once:
 
 ```bash
 OWNER=MSreeGaneshNaik REPO=-2026-Yearbook-IITBBS ./scripts/lockdown.sh
 ```
 This removes collaborators, allows only GitHub's own actions, makes the workflow token read-only, blocks force-pushes and deletion of `main`, and turns on secret scanning. Turn on two-factor sign-in for your account as well.
+
+Prefer automatic deploys on every push? Add [`docs/deploy.yml`](docs/deploy.yml) as `.github/workflows/deploy.yml` (GitHub only lets you add workflow files yourself), set the Pages source to GitHub Actions, and run the lockdown script with `PAGES=workflow`.
+</details>
+
+<details>
+<summary><b>Re-render these README images</b></summary>
+
+Every image above is rendered from the real site at 2x, on your own GPU:
+
+```bash
+npx playwright install chromium   # once
+npm run build && npm run readme
+```
+The script prints the GPU it used and writes `docs/readme/*.webp`. The layouts live in [`docs/readme/src/panels.mjs`](docs/readme/src/panels.mjs).
 </details>
 
 <details>
@@ -77,6 +123,7 @@ This removes collaborators, allows only GitHub's own actions, makes the workflow
 - The book's introduction and rules are in `src/book.ts`.
 </details>
 
-<br>
-
-<p align="center"><sub>IIT Bhubaneswar · Class of 2026 · Built with Rust, TypeScript and too many late nights</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/footer-dark.webp">
+  <img alt="Four years, one batch. Class of 2026, IIT Bhubaneswar" src="docs/readme/footer-light.webp" width="100%">
+</picture>

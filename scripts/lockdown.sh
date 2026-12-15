@@ -36,9 +36,16 @@ gh api -X PUT "$R/branches/main/protection" --input - >/dev/null <<JSON
 }
 JSON
 
-echo "5. Pages builds only from Actions"
-gh api -X POST "$R/pages" -f build_type=workflow >/dev/null 2>&1 || \
-gh api -X PUT "$R/pages" -f build_type=workflow >/dev/null
+# PAGES=workflow once .github/workflows/deploy.yml exists; default serves the gh-pages branch.
+if [ "${PAGES:-branch}" = workflow ]; then
+  echo "5. Pages builds only from Actions"
+  gh api -X POST "$R/pages" -f build_type=workflow >/dev/null 2>&1 || \
+  gh api -X PUT "$R/pages" -f build_type=workflow >/dev/null
+else
+  echo "5. Pages serves the gh-pages branch"
+  gh api -X POST "$R/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null 2>&1 || \
+  gh api -X PUT "$R/pages" -f build_type=legacy -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
+fi
 
 echo "6. Secret scanning and push protection (public repos)"
 gh api -X PATCH "$R" --input - >/dev/null <<JSON || true
