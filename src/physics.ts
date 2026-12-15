@@ -56,11 +56,11 @@ export class Pile {
     this.dark = dark;
     this.applyGravity();
     // Night is low gravity: everything lifts off at once, without spinning.
-    if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 700 : 300);
+    if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 260 : 140);
     this.kick();
   }
 
-  private applyGravity() { this.wasm?.gravity(0, this.dark ? -420 : 1700); }
+  private applyGravity() { this.wasm?.gravity(0, this.dark ? -120 : 1700); }
 
   private measure() {
     const r = this.canvas.getBoundingClientRect();
@@ -118,7 +118,7 @@ export class Pile {
     const sprite = await q.sprite();
     const x = q.r + Math.random() * Math.max(1, this.w - q.r * 2);
     const y = this.dark ? this.h - q.r : q.r;
-    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 300, this.dark ? -200 : 200, 0);
+    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 90, this.dark ? -60 : 200, 0);
     if (id >= 0) this.sprites[id] = sprite;
   }
 

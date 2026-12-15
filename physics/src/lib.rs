@@ -122,7 +122,7 @@ fn substep(s: &mut World, h: f32) {
             b.w *= 0.9;
         } else {
             b.vx += s.gx * h; b.vy += s.gy * h;
-            b.vx *= 0.9995; b.vy *= 0.9995; b.w *= 0.998;
+            b.vx *= 0.996; b.vy *= 0.996; // air drag: Boss wants a slow, calm float b.w *= 0.998;
         }
     }
     // Contacts: a few sequential-impulse iterations, discs against discs and the four walls.
