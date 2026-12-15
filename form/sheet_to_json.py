@@ -6,7 +6,7 @@ import json, re, sys
 from openpyxl import load_workbook
 
 Q = ["precious_memory", "life_lesson", "will_miss", "best_about_batch", "funny_moment",
-     "personality_change", "partners_in_crime", "confession"]
+     "partners_in_crime", "confession"]
 ROLL = re.compile(r"^\d{2}[A-Z]{2}\d{5}$")
 
 def rows(ws):

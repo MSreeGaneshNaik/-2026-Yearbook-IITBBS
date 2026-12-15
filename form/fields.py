@@ -34,11 +34,10 @@ QUESTIONS = [
     ("will_miss", "What will you miss the most about your college life?"),
     ("best_about_batch", "What's the best thing about your batch?"),
     ("funny_moment", "Any funny or weird moments you experienced in college life?"),
-    ("personality_change", "What personality change did you observe in yourself before and after college?"),
     ("partners_in_crime", "Comrade section of shelf - Chapter: Partners in crime"),
     ("confession", "Any Confession"),
 ]
-QUESTION_RULE = "Optional. Answer at least 4 of 8. Max 60 words each (Partners in crime: comma-separated names)."
+QUESTION_RULE = "Optional. Answer at least 4 of 7. Max 60 words each (Partners in crime: comma-separated names)."
 
 CONSENT = ("consent", "I'm okay with my entry and photo being published on the public yearbook website", True, "Must be Yes, else the entry is skipped.")
 

@@ -16,7 +16,7 @@
   };
 
   const QUESTIONS = ["will_miss", "precious_memory", "life_lesson", "best_about_batch",
-    "funny_moment", "personality_change", "confession"];
+    "funny_moment", "confession"];
   const ROLL = /^\d{2}[A-Z]{2}\d{5}$/;
 
   // RFC 4180 CSV parser: handles quotes, commas and newlines inside answers.
