@@ -15,7 +15,7 @@
  *       "One more picture (optional)"
  *     Then in the sheet click Yearbook > Rebuild public tab.
  *  7. In the sheet, go to File > Share > Publish to web, pick the Public_Students tab, choose CSV,
- *     click Publish, and paste that link into yearbook-live.js. Repeat for Public_Testimonials.
+ *     click Publish, and paste that link into src/config.ts. Repeat for Public_Testimonials.
  *
  * PRIVACY: phone number, personal Gmail and the sign-in email live ONLY in the private
  * "Form Responses" tabs. The Public_* tabs, which are the only ones you publish, never contain them.
@@ -42,7 +42,6 @@ const YB = {
     life_lesson:        'One of the life lessons you learned in the Institute',
     best_about_batch:   "What's the best thing about your batch?",
     funny_moment:       'Any funny or weird moments you experienced in college life?',
-    personality_change: 'What personality change did you observe in yourself before and after college?',
     partners_in_crime:  'Comrade section of shelf - Chapter: Partners in crime',
     confession:         'Any Confession',
     consent:     'Publish my entry on the public yearbook website',
@@ -69,7 +68,7 @@ const YB = {
   publicCols: ['timestamp', 'roll', 'name', 'nickname', 'program', 'branch', 'photo', 'group_photo', 'favorite_photo', 'optional_photo',
     'instagram', 'snapchat', 'x', 'linkedin', 'github',
     'will_miss', 'precious_memory', 'life_lesson', 'best_about_batch', 'funny_moment',
-    'personality_change', 'partners_in_crime', 'confession'],
+    'partners_in_crime', 'confession'],
   // Anti-impersonation: a card is published only if the signed-in (verified) Google account is the
   // student's institute account, e.g. 22cs01013@iitbbs.ac.in for roll 22CS01013.
   // Set to false if institute emails don't start with the roll number.
@@ -150,7 +149,7 @@ function buildStudentForm_() {
   form.addSectionHeaderItem().setTitle('Yearbook questions')
     .setHelpText('Same questions as the printed yearbook. Only the first one is required, but more answers make a better card.');
   form.addParagraphTextItem().setTitle(Q.will_miss).setRequired(true).setValidation(maxLen_(400));
-  [Q.precious_memory, Q.life_lesson, Q.best_about_batch, Q.funny_moment, Q.personality_change, Q.confession]
+  [Q.precious_memory, Q.life_lesson, Q.best_about_batch, Q.funny_moment, Q.confession]
     .forEach(function (title) { form.addParagraphTextItem().setTitle(title).setValidation(maxLen_(500)); });
   form.addTextItem().setTitle(Q.partners_in_crime).setHelpText('Names separated by commas');
 
