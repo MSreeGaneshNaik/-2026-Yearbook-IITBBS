@@ -5,7 +5,6 @@
 
 <p align="center">
   <a href="https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/"><b>Open the yearbook&nbsp;→</b></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#add-your-page">Add your page</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#for-the-owner">For the owner</a>
 </p>
 
@@ -36,20 +35,11 @@
 ## What's inside
 
 - **The book.** A 3D yearbook on the home page. Tap it to open the introduction, the rules and the contents.
-- **Every student.** Ordered by program and branch. Each page opens as a misty portrait card; tap *Read the page* on a phone, or see every answer at once on a desktop.
+- **Every B.Tech graduate.** Ordered by branch, then name. Each page opens as a misty portrait card; tap *Read the page* on a phone, or see every answer at once on a desktop.
 - **Search.** Press `/` anywhere to search names, nicknames and every answer.
 - **The pile.** Student photos and branch objects float behind the page, upright and slow. Grab one and throw it; tap a photo to open that student.
 - **Light and dark.** In light mode the pile settles to the floor, in dark mode it drifts up.
-- **Phones first.** A floating tab bar on phones (Home, Students, Search, Add); the IIT Bhubaneswar emblem in the header.
-
-## Add your page
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/live-dark.webp">
-  <img alt="Google Form, then the response sheet, then a public tab, then the yearbook, within minutes" src="docs/readme/live-light.webp" width="100%">
-</picture>
-
-Open the class form from the site and sign in with your institute email. Once the owner approves your entry, it shows on the yearbook within a few minutes. Send the form again to fix a typo; the newest entry wins. Your phone number and personal Gmail stay in the private sheet and never reach the site.
+- **Phones first.** A floating tab bar on phones (Home, Students, Search); the IIT Bhubaneswar emblem in the header.
 
 ## Under the hood
 
@@ -62,8 +52,9 @@ Open the class form from the site and sign in with your institute email. Once th
 | --- | --- |
 | **Physics** | Photos and branch objects (gears, chips, keys, beams, coils, ingots, flasks) are real 3D models rendered with three.js, with hairline crease edges, then simulated by a dependency-free Rust engine compiled to WebAssembly. They never spin: rotation is locked and air drag keeps them drifting slowly, the same at 60 Hz and 120 Hz. Light mode settles them, dark mode lets them float up. |
 | **Speed** | Only `transform` and `opacity` animate. Frame time is measured live and quality steps down before motion ever stutters. |
-| **Safety** | Fully static. A strict Content Security Policy, every student field inserted as plain text, photos limited to Google Drive, actions pinned to exact commits, and CODEOWNERS on every file. |
-| **Order** | B.Tech, Dual Degree, M.Tech, then M.Sc. Inside each, by branch, then by name. |
+| **Safety** | Fully static. A strict Content Security Policy, no outside data at all (the page only loads files from its own origin), every student field inserted as plain text, actions pinned to exact commits, and CODEOWNERS on every file. |
+| **Data** | B.Tech students only, straight from the printed yearbook (`public/data/students.json`). There is no form and no live sheet: to fix a page, edit that file. |
+| **Order** | By branch, then by name. |
 
 ## For the owner
 
@@ -73,24 +64,10 @@ Open the class form from the site and sign in with your institute email. Once th
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # sheet parser and sanitizer tests
+npm test         # data core tests
 npm run build    # physics.wasm + dist/
 ```
 You need Node 22 and Rust, plus `rustup target add wasm32-unknown-unknown`.
-</details>
-
-<details>
-<summary><b>Connect the live form</b></summary>
-
-Edit `src/config.ts`, the only file you need to touch:
-
-| Key | Paste |
-| --- | --- |
-| `studentsCsv` | Response sheet → File → Share → Publish to web → CSV link |
-| `testimonialsCsv` | The same, for the testimonials tab |
-| `formUrl` | The form's public link |
-
-An entry shows only after you type `yes` in its `approved` column. Every field is length-capped, cleaned and inserted as plain text, and photos must be Google Drive links. **Never publish the phone or email columns**: anything in a published tab is public.
 </details>
 
 <details>

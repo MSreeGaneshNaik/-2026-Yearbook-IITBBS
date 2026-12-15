@@ -100,20 +100,6 @@ export const panels = {
   <div class="card">${browser(`shots/search-${p.k}.png`, "left:50px;top:50px;width:1000px")}</div>
 </div>`); } },
 
-  live: { w: 1600, h: 600, html: (t) => { const p = T[t];
-    const node = (n, title, sub, deep) => `<div class="card${deep ? " deep" : ""}" style="padding:36px 34px;border-radius:40px;display:flex;flex-direction:column;justify-content:space-between;height:260px"><p class="cap">${n}</p><div><p style="font-size:30px;font-weight:400;line-height:1.15">${title}</p><p style="font-size:17px;margin-top:10px;${deep ? "opacity:.7" : `color:${p.mute}`}">${sub}</p></div></div>`;
-    const arrow = `<div style="align-self:center;width:46px;height:46px;border-radius:50%;corner-shape:round;background:${ORANGE};color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">→</div>`;
-    return page(t, 1600, 600, `
-<div style="position:absolute;inset:36px;display:flex;flex-direction:column;gap:20px">
-  <div class="card" style="padding:40px 50px;display:flex;justify-content:space-between;align-items:flex-end"><p class="wide" style="font-size:58px">Add a page.<br>See it live.</p><p class="lede" style="font-size:20px;text-align:right">No GitHub, no app. Students fill one form;<br>approved pages reach the site within minutes.</p></div>
-  <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:16px">
-    ${node("Sign in", "Google Form", "Signed in with the institute email")}${arrow}
-    ${node("Approve", "Response sheet", "The owner types yes to approve")}${arrow}
-    ${node("Publish", "Public tab", "Phone and Gmail never leave the sheet")}${arrow}
-    ${node("Live", "The yearbook", "Fetched, cleaned, shown", true)}
-  </div>
-</div>`); } },
-
   stack: { w: 1600, h: 560, html: (t) => { const p = T[t];
     const cell = (cap, big, sub, extra = "") => `<div class="card" style="padding:38px 38px;border-radius:44px;display:flex;flex-direction:column;justify-content:space-between;${extra}"><p class="cap">${cap}</p><div><p class="wide" style="font-size:54px">${big}</p><p style="font-size:17px;line-height:1.45;margin-top:12px;color:${p.mute}">${sub}</p></div></div>`;
     return page(t, 1600, 560, `
@@ -122,7 +108,7 @@ export const panels = {
   ${cell("Physics", "Rust", "Compiled to WebAssembly, no dependencies")}
   ${cell("Objects", "three.js", "Real 3D models with hairline edges")}
   ${cell("Front end", "TypeScript", "Vite, no framework")}
-  ${cell("Order", "B.Tech → M.Sc", "Then branch, then name", "grid-column:span 2")}
+  ${cell("Order", "B.Tech", "By branch, then name", "grid-column:span 2")}
   ${cell("Themes", "Two moods", "Animated switch, both designed")}
 </div>`); } },
 

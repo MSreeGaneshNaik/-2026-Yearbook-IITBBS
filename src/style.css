@@ -162,14 +162,6 @@ main > section:not(.hero) { padding: clamp(96px, 12vw, 200px) var(--pad) 0; }
 
 .pager { display: flex; gap: 8px; }
 
-/* add your page: a card on a wall of real faces */
-.add { position: relative; display: grid; place-items: center; min-height: 760px; overflow: hidden; border-radius: var(--r-xl); margin: clamp(96px, 12vw, 200px) var(--pad) 0; padding: 0 !important; }
-.wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; transform: rotate(-6deg) scale(1.25); }
-.wall img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-s); filter: grayscale(1) contrast(.9) brightness(.85); }
-.add .card { position: relative; width: min(92%, 460px); background: var(--surface); border-radius: var(--r-xl); padding: clamp(28px, 4vw, 44px); display: grid; gap: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
-.add .card h2 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); }
-.add .card .btn { margin-top: 8px; }
-
 /* footer: revealed under the page like a curtain */
 .foot { position: sticky; bottom: 0; z-index: 0; min-height: 70svh; display: grid; align-content: end; gap: 0; padding: 120px var(--pad) 0; background: var(--surface-2); overflow: hidden; }
 .foot-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; background: var(--surface); border-radius: var(--r-xl); padding: clamp(24px, 4vw, 48px); }

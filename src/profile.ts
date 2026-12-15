@@ -101,7 +101,6 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   grid.append(h("div", { class: "p-card obj-tile desk-only", "aria-hidden": "true" }, objImg, h("p", { class: "cap" }, `the ${kind}`)));
   if (desk.matches) void loadStudio().then((st) => { const c = st?.render(kind, 192); if (c) objImg.src = c.toDataURL("image/png"); });
   body.insertBefore(grid, body.children[1] ?? null);
-  for (const t of s.testimonials ?? []) body.append(h("section", { class: "p-card wide" }, h("h3", { class: "cap" }, `From ${t.from}`), h("p", {}, t.text)));
   if (!Object.keys(s.answers).length) body.append(h("section", { class: "p-card wide" }, h("p", {}, "No answers on this page yet.")));
   body.inert = !reading && !desk.matches;
 

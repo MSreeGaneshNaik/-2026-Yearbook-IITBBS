@@ -1,4 +1,4 @@
-// Search over names, nicknames, program, branch and every visible answer. Pure: no DOM.
+// Search over names, nicknames, branch and every visible answer. Pure: no DOM.
 // A few hundred entries score in well under a millisecond, so it runs on every keystroke.
 import { VISIBLE_ANSWERS, type AnswerKey, type Student } from "./schema";
 
@@ -19,7 +19,7 @@ const MAX_QUERY = 120, MAX_TERMS = 8;
 export function createIndex(list: Student[]): SearchIndex {
   const rows: Row[] = list.map((s) => ({
     s, name: normText(s.name), nick: normText(s.nickname || ""),
-    meta: normText(`${s.program} ${s.branch} ${s.dept ?? ""} ${s.roll ?? ""}`),
+    meta: normText(`${s.branch} ${s.dept ?? ""}`),
     answers: VISIBLE_ANSWERS.filter((k) => s.answers[k]).map((k) => [k, s.answers[k]!, normText(s.answers[k]!)]),
   }));
   const score = (r: Row, terms: string[]): Hit | null => {

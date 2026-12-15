@@ -29,7 +29,7 @@ export function mountBook(host: HTMLElement, cover: string) {
     h("p", { class: "folio" }, "Contents"),
     h("h2", {}, "Where to go"),
     h("ul", { class: "toc" },
-      h("li", {}, h("a", { href: "#students" }, "Every student, by program and branch")),
+      h("li", {}, h("a", { href: "#students" }, "Every B.Tech student, by branch")),
       h("li", {}, h("a", { href: "#search" }, "Search anyone, any answer")),
       h("li", {}, h("a", { href: "#add" }, "Add or fix your page")),
     ),
