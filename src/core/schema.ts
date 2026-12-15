@@ -5,6 +5,8 @@ export type AnswerKey =
   | "precious_memory" | "life_lesson" | "will_miss" | "best_about_batch"
   | "funny_moment" | "partners_in_crime" | "confession" | "personality_change";
 
+export type Net = "instagram" | "linkedin" | "github" | "x" | "facebook" | "phone";
+
 export interface Student {
   /** Stable slug for routes, e.g. "m-sree-ganesh". */
   id: string;
@@ -20,6 +22,16 @@ export interface Student {
   dept?: string;
   /** Relative asset path of the portrait, or null. */
   photo: string | null;
+  /** Roll number, e.g. "22CS01065". Not printed in the book; added from the student's own details. */
+  roll?: string;
+  /** Day and month, e.g. "12 December". */
+  birthday?: string;
+  /** Relative asset path of the passport photo. */
+  passport?: string;
+  /** "Find me online". The phone number shows by Boss's choice; email addresses never do. */
+  links?: Partial<Record<Net, string>>;
+  /** Moments photos, in order: two group photos and one to remember forever. */
+  gallery?: string[];
   /** Only the questions in VISIBLE_ANSWERS. */
   answers: Partial<Record<AnswerKey, string>>;
 }

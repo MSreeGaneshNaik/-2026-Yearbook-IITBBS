@@ -23,9 +23,14 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.co
 mountSymbols($("syms"));
 mountCrowd($("crowd") as HTMLCanvasElement, WASM);
 
+// the book's faces load before any page shows, so text never swaps size or shape in front of the reader
+const FONTS = ["300 16px Unbounded", "400 16px Unbounded", '400 16px "Inter Variable"', '600 16px "Inter Variable"', "400 16px Anton", "500 16px Oswald"];
+const fonts = Promise.all(FONTS.map((f) => document.fonts.load(f))).catch(() => {});
+
 const yb = await loadYearbook("data/students.json");
 const reader = new Reader(yb.students, yb.groups, yb.search);
-let open = (w: Where) => reader.open(w);
+void fonts.then(() => reader.warm());
+let open = (w: Where) => { void fonts.then(() => reader.open(w)); };
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-open]");
   if (!b) return;
@@ -33,6 +38,11 @@ document.addEventListener("click", (e) => {
   const w = b.dataset.open!;
   open(/^\d+$/.test(w) ? Number(w) : w);
 });
+
+// a profile's own link (#id, from the reader's Share button) opens the book straight at that profile
+const deep = () => { const id = decodeURIComponent(location.hash.slice(1)); if (yb.students.some((s) => s.id === id)) void fonts.then(() => reader.open(id)); };
+deep();
+addEventListener("hashchange", deep);
 
 // three.js is the heaviest part of the page: fetched only after everything above is live
 const emblem = fetch("assets/emblem.svg").then((r) => r.text());
