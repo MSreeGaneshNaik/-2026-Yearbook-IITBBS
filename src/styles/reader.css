@@ -2,11 +2,14 @@
 .reader{--m:40px;position:fixed;inset:0;z-index:50;color:var(--ink);background:radial-gradient(120% 80% at 50% 45%,#f3f1ed,#d9d5ce);
   opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s}
 .reader.on{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
-/* opened from the 3D book: the book is on screen at once (it starts as that book's snapshot); only the backdrop and controls fade in */
+/* opening: the backdrop fades in over the page and the controls follow. From the 3D book, the book is on screen at once
+   (it starts as that book's snapshot); from a button (.rise) the page behind fades away first, then the book rises in */
 .reader.from{transition:none;background:none}
 .reader.from::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#f3f1ed,#d9d5ce);animation:fadein .6s var(--ease) both}
 .reader.from .rbar,.reader.from .rnav{animation:fadein .5s .7s var(--ease) both}
+.reader.rise .desk{animation:risein .7s .32s var(--ease) both}
 @keyframes fadein{from{opacity:0}}
+@keyframes risein{from{opacity:0;transform:translate3d(0,26px,0) scale(.985)}}
 html.reading,html.booking{overflow:hidden}
 html.reading{background:#d9d5ce} /* the scrollbar gutter (scrollbar-gutter:stable) sits outside the reader: match its edge */
 .desk{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}

@@ -89,6 +89,13 @@ html.reading .top,html.reading main,html.reading .foot{visibility:hidden;transit
 .fs{margin:14px 0 26px;color:var(--soft)}
 .foot .pill{position:relative;left:auto;bottom:auto;transform:none;display:inline-flex;opacity:1;visibility:visible}
 .foot .pill:hover{transform:translateY(-2px)}
+/* the maker's credit */
+.by{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 0;margin:26px auto 0;font-size:13.5px;color:var(--soft)}
+.by b{font-weight:600;color:var(--ink)}
+.by>*+*::before{content:"·";display:inline-block;margin:0 .7em;color:#b9b2a6}
+@media (max-width:480px){.by{flex-direction:column;gap:4px}.by>*+*::before{content:none}}
+.by a{color:var(--ink);text-decoration:underline;text-decoration-color:rgb(23 23 26 / .25);text-underline-offset:3px;transition:text-decoration-color .3s}
+.by a:hover{text-decoration-color:currentColor}
 .crowd{display:block;width:100%;height:clamp(150px,19vw,240px);margin-top:clamp(18px,4vw,40px)}
 .base{height:6px;background:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
