@@ -26,6 +26,9 @@ fn world() -> &'static mut World { unsafe { &mut *core::ptr::addr_of_mut!(WORLD)
 const RESTITUTION: f32 = 0.28;
 const FRICTION: f32 = 0.45;
 const SUBSTEPS: u32 = 4;
+/// Air drag per second: velocity falls to e^-DRAG of itself each second, the same at any frame rate.
+/// High on purpose: Boss wants the pile to drift slowly, not fly.
+const DRAG: f32 = 2.6;
 
 #[no_mangle]
 pub extern "C" fn reset(w: f32, h: f32) { let s = world(); s.n = 0; s.w = w; s.h = h; s.grab = -1; }
@@ -122,7 +125,8 @@ fn substep(s: &mut World, h: f32) {
             b.w *= 0.9;
         } else {
             b.vx += s.gx * h; b.vy += s.gy * h;
-            b.vx *= 0.9995; b.vy *= 0.9995; b.w *= 0.998;
+            let k = (-DRAG * h).exp();
+            b.vx *= k; b.vy *= k; b.w *= 0.998;
         }
     }
     // Contacts: a few sequential-impulse iterations, discs against discs and the four walls.

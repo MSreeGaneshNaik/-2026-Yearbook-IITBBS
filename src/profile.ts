@@ -1,28 +1,38 @@
 // One person's page, in two states.
 // Cover (design H): a misty full-bleed portrait with the name in light caps and one pill, "Read the page".
 // Reading (design J): the card morphs, graphite and champagne, photo up top, answers rising underneath.
-import { h, asset } from "./dom";
+import { h, asset, ui } from "./dom";
 import { QUESTIONS, SHORT, type AnswerKey, type Student } from "./types";
 import { kindsFor, objectIcon } from "./objects";
+import { loadStudio } from "./physics";
 
 const ORDER: AnswerKey[] = ["life_lesson", "precious_memory", "will_miss", "best_about_batch", "funny_moment", "personality_change", "confession", "partners_in_crime"];
 let dlg: HTMLDialogElement | null = null;
 let lastFocus: Element | null = null;
 let reading = false;
+let returnY = 0; // where the page was when the profile opened
+
+/** Close the profile and stay exactly where the page was: drop the hash without letting the browser jump to an anchor. */
+function leave() {
+  const y = returnY;
+  history.pushState(null, "", location.pathname + location.search);
+  dispatchEvent(new HashChangeEvent("hashchange"));
+  scrollTo({ top: y, behavior: "instant" });
+}
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk = matchMedia("(min-width: 960px)");
 desk.addEventListener("change", () => { const b = dlg?.querySelector<HTMLElement>(".p-body"); if (b) b.inert = !desk.matches && !reading; });
 
 function firstSentence(t: string, max = 90) {
-  const f = t.split(/(?<=[.!?])\s/)[0];
-  return f.length > max ? f.slice(0, max - 2) + "…" : f;
+  const f = Array.from(t.split(/(?<=[.!?])\s/)[0]); // code points, so an emoji is never cut in half
+  return f.length > max ? f.slice(0, max - 2).join("") + "…" : f.join("");
 }
 
 export function closeProfile() {
   if (!dlg?.open) return;
   dlg.classList.remove("on");
   const d = dlg;
-  setTimeout(() => { d.close(); (lastFocus as HTMLElement | null)?.focus?.(); }, reduced() ? 0 : 240);
+  setTimeout(() => { d.close(); (lastFocus as HTMLElement | null)?.focus?.({ preventScroll: true }); }, reduced() ? 0 : 240);
 }
 
 function setReading(on: boolean) {
@@ -42,8 +52,8 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   if (!dlg) {
     dlg = h("dialog", { class: "profile", "aria-label": "Student page" }) as HTMLDialogElement;
     document.body.append(dlg);
-    dlg.addEventListener("cancel", (e) => { e.preventDefault(); if (reading) setReading(false); else location.hash = "#students"; });
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) location.hash = "#students"; });
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); if (reading) setReading(false); else leave(); });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) leave(); });
     dlg.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") dlg!.querySelector<HTMLAnchorElement>("a.next")?.click();
       if (e.key === "ArrowLeft") dlg!.querySelector<HTMLAnchorElement>("a.prev")?.click();
@@ -59,17 +69,16 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   if (fresh) reading = false;
 
   const name = s.nickname || s.name;
-  const quote = firstSentence(s.answers.precious_memory || s.answers.will_miss || s.answers.life_lesson || "");
+  const quote = firstSentence(s.answers.confession || "");
   const photoSrc = asset(s.photo);
   const photo = s.photo ? h("img", { class: "p-img", src: photoSrc, alt: s.name, decoding: "async", width: "408", height: "540" }) : h("div", { class: "p-img nophoto" }, s.name[0] ?? "");
-  const printed = s.pageImage ? h("img", { class: "printed", src: asset(s.pageImage), alt: `Printed page ${s.page}: ${s.name}`, loading: "lazy", decoding: "async", width: "1080", height: "1387" }) : null;
 
   // cover state
   const top = h("div", { class: "p-top" },
     s.photo ? h("img", { src: photoSrc, alt: "", width: "56", height: "56" }) : h("span", { class: "sr-dot" }, s.name[0]),
-    h("div", {}, h("p", { class: "cap" }, s.name), h("p", { class: "muted" }, `${s.program} ${s.branch}. Page ${s.page ?? "new"} of the class of 2026.`)));
+    h("div", {}, h("p", { class: "cap" }, s.name), h("p", { class: "muted" }, `${s.program} · ${s.branch} · Class of 2026`)));
   const coverTitle = h("div", { class: "p-cover-title" }, h("h2", { id: "p-name" }, name), quote ? h("p", {}, quote) : null);
-  const badge = h("p", { class: "p-badge" }, s.page ? `p. ${s.page}` : "new");
+  const badge = h("p", { class: "p-badge" }, "’26");
   const read = h("button", { type: "button", class: "p-read", "aria-expanded": "false" }, "Read the page");
   read.addEventListener("click", () => setReading(true));
 
@@ -86,48 +95,38 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
       body.append(h("section", { class: "p-card wide" }, h("h3", { class: "cap" }, SHORT[k]), h("div", { class: "chips-row" }, ...names.map((n) => h("span", { class: "tag" }, n)))));
     } else grid.append(h("section", { class: `p-card${k === "confession" ? " gold" : ""}${v.length > 90 ? " span2" : ""}` }, h("h3", { class: "cap", tabindex: lead ? undefined : "-1", title: QUESTIONS[k] }, SHORT[k]), h("p", {}, v)));
   }
-  // desktop-only tiles: the stream's studio object and the printed page
+  // desktop-only tile: the stream's studio object
   const kind = kindsFor(s.branch)[0];
-  grid.append(h("div", { class: "p-card obj-tile desk-only", "aria-hidden": "true" },
-    h("img", { class: `obj obj-${kind}`, src: objectIcon(kind, 192), alt: "", width: "120", height: "120" }),
-    h("p", { class: "cap" }, `the ${kind}`)));
+  const objImg = h("img", { class: `obj obj-${kind}`, src: objectIcon(kind, 192), alt: "", width: "120", height: "120" }) as HTMLImageElement;
+  grid.append(h("div", { class: "p-card obj-tile desk-only", "aria-hidden": "true" }, objImg, h("p", { class: "cap" }, `the ${kind}`)));
+  if (desk.matches) void loadStudio().then((st) => { const c = st?.render(kind, 192); if (c) objImg.src = c.toDataURL("image/png"); });
   body.insertBefore(grid, body.children[1] ?? null);
   for (const t of s.testimonials ?? []) body.append(h("section", { class: "p-card wide" }, h("h3", { class: "cap" }, `From ${t.from}`), h("p", {}, t.text)));
-  if (!Object.keys(s.answers).length) body.append(h("section", { class: "p-card wide" }, h("p", {}, "This page speaks in pictures. Open the printed page to see it as designed.")));
-  if (s.source === "print") body.append(h("p", { class: "fine" }, "Words read from the printed page by machine; the printed page is the original."));
+  if (!Object.keys(s.answers).length) body.append(h("section", { class: "p-card wide" }, h("p", {}, "No answers on this page yet.")));
   body.inert = !reading && !desk.matches;
 
-  const printBtn = printed ? h("button", { type: "button", class: "chip dark", "aria-pressed": "false" }, "Printed page") : null;
-  printBtn?.addEventListener("click", () => {
-    const on = dlg!.classList.toggle("print");
-    printBtn.setAttribute("aria-pressed", String(on)); printBtn.textContent = on ? "Portrait" : "Printed page";
-  });
-  if (printed && printBtn && s.pageImage) {
-    const tile = h("button", { type: "button", class: "p-card page-tile desk-only", "aria-label": "Show the printed page" },
-      h("img", { src: asset(s.thumb ?? s.pageImage), alt: "", loading: "lazy", decoding: "async" }), h("span", {}, "The printed page"));
-    tile.addEventListener("click", () => printBtn.click());
-    grid.append(tile);
-  }
-
   const close = h("a", { class: "round close", href: "#students", "aria-label": "Close" }, "×");
+  close.addEventListener("click", (e) => { e.preventDefault(); leave(); });
   const back = h("button", { type: "button", class: "round back", "aria-label": "Back to the cover" }, "↑");
   back.addEventListener("click", () => setReading(false));
 
   dlg.setAttribute("aria-labelledby", "p-name");
-  dlg.classList.remove("print");
+  const deskBar = ui.header?.(); deskBar?.classList.add("p-header");
   dlg.replaceChildren(
+    ...(deskBar ? [deskBar] : []),
     top,
-    h("div", { class: "p-photo" }, photo, h("div", { class: "p-mist" }), coverTitle, badge, readTitle, printed),
+    h("div", { class: "p-photo" }, photo, h("div", { class: "p-mist" }), coverTitle, badge, readTitle),
     body,
     h("div", { class: "p-nav" },
       h("a", { class: "round prev", href: `#s-${prev.id}`, "aria-label": `Previous: ${prev.name}` }, "←"),
-      h("div", { class: "p-mid" }, read, printBtn),
+      h("div", { class: "p-mid" }, read),
       h("a", { class: "round next", href: `#s-${next.id}`, "aria-label": `Next: ${next.name}` }, "→")),
     close, back,
   );
   dlg.classList.toggle("reading", reading);
   if (!dlg.open) {
     lastFocus = document.activeElement;
+    returnY = scrollY;
     dlg.showModal();
     requestAnimationFrame(() => dlg!.classList.add("on"));
   }

@@ -30,7 +30,7 @@ body{font-family:M,system-ui,sans-serif;background:${p.bg};color:${p.ink};-webki
 .phone img{display:block;width:100%;border-radius:44px}
 </style></head><body>${body}</body></html>`;
 };
-const browser = (src, css, url = "msreeganeshnaik.github.io/-2026-Yearbook-IITBBS") =>
+const browser = (src, css, url = "msreeganeshnaik.github.io/2026-Yearbook-IITBBS") =>
   `<div class="frame" style="${css}"><div class="bar"><i></i><i></i><i></i><span>${url}</span></div><img src="${src}"></div>`;
 const phone = (src, css) => `<div class="phone" style="${css}"><img src="${src}"></div>`;
 
@@ -43,7 +43,7 @@ export const panels = {
       <h1 class="wide" style="font-size:132px">Class of<br>2026</h1>
       <p class="lede" style="margin-top:34px">Every page of the batch, opened as a 3D book. Throw a classmate&#39;s photo across the screen. Find anyone in one keystroke.</p>
     </div>
-    <div style="display:flex;gap:12px"><span class="pill">199 pages</span><span class="pill">11 branches</span><span class="pill">4 programs</span></div>
+    <div style="display:flex;gap:12px"><span class="pill">Every branch</span><span class="pill">Every program</span><span class="pill">One batch</span></div>
   </div>
   <div class="card" style="background:radial-gradient(120% 100% at 50% 0%,${p.card},${p.bg})">
     ${browser(`shots/land-${p.k}.png`, "left:40px;top:64px;width:780px;transform:rotate(-2deg)")}
@@ -95,7 +95,7 @@ export const panels = {
     <p class="cap">Search</p>
     <div><p class="wide" style="font-size:64px">Press<br><span style="display:inline-flex;width:84px;height:84px;border-radius:24px;background:${p.pill};align-items:center;justify-content:center;font-size:48px;font-weight:400;vertical-align:middle">/</span></p>
     <p class="lede" style="font-size:21px;margin-top:26px">Names, nicknames, branches and every word of every answer, ranked as you type. Searching “batman” finds the right person.</p></div>
-    <span class="pill" style="align-self:flex-start">Under 1 ms · offline</span>
+    <span class="pill" style="align-self:flex-start">Instant · offline</span>
   </div>
   <div class="card">${browser(`shots/search-${p.k}.png`, "left:50px;top:50px;width:1000px")}</div>
 </div>`); } },
@@ -105,12 +105,12 @@ export const panels = {
     const arrow = `<div style="align-self:center;width:46px;height:46px;border-radius:50%;corner-shape:round;background:${ORANGE};color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">→</div>`;
     return page(t, 1600, 600, `
 <div style="position:absolute;inset:36px;display:flex;flex-direction:column;gap:20px">
-  <div class="card" style="padding:40px 50px;display:flex;justify-content:space-between;align-items:flex-end"><p class="wide" style="font-size:58px">Add a page.<br>See it live.</p><p class="lede" style="font-size:20px;text-align:right">No GitHub, no app. Students fill one form;<br>approved pages reach the site in about five minutes.</p></div>
+  <div class="card" style="padding:40px 50px;display:flex;justify-content:space-between;align-items:flex-end"><p class="wide" style="font-size:58px">Add a page.<br>See it live.</p><p class="lede" style="font-size:20px;text-align:right">No GitHub, no app. Students fill one form;<br>approved pages reach the site within minutes.</p></div>
   <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:16px">
-    ${node("Step 1", "Google Form", "Signed in with the institute email")}${arrow}
-    ${node("Step 2", "Response sheet", "The owner types yes to approve")}${arrow}
-    ${node("Step 3", "Public tab", "Phone and Gmail never leave the sheet")}${arrow}
-    ${node("Step 4", "The yearbook", "Fetched, cleaned, shown", true)}
+    ${node("Sign in", "Google Form", "Signed in with the institute email")}${arrow}
+    ${node("Approve", "Response sheet", "The owner types yes to approve")}${arrow}
+    ${node("Publish", "Public tab", "Phone and Gmail never leave the sheet")}${arrow}
+    ${node("Live", "The yearbook", "Fetched, cleaned, shown", true)}
   </div>
 </div>`); } },
 
@@ -119,9 +119,9 @@ export const panels = {
     return page(t, 1600, 560, `
 <div style="position:absolute;inset:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:20px">
   <div class="card deep" style="grid-row:span 2;padding:44px 42px;border-radius:44px;display:flex;flex-direction:column;justify-content:space-between"><p class="cap">Locked down</p><div><p class="wide" style="font-size:46px">One owner.<br>No backend.</p><p style="font-size:18px;line-height:1.5;margin-top:18px;opacity:.75">Static files only. Strict content policy, text-only rendering, pinned actions, CODEOWNERS on every file.</p></div></div>
-  ${cell("Physics", "44 KB", "Rust compiled to WebAssembly, no dependencies")}
-  ${cell("Frame rate", "90 fps", "Adaptive quality keeps it above 60")}
-  ${cell("Front end", "0 deps", "TypeScript and Vite, no framework")}
+  ${cell("Physics", "Rust", "Compiled to WebAssembly, no dependencies")}
+  ${cell("Objects", "three.js", "Real 3D models with hairline edges")}
+  ${cell("Front end", "TypeScript", "Vite, no framework")}
   ${cell("Order", "B.Tech → M.Sc", "Then branch, then name", "grid-column:span 2")}
   ${cell("Themes", "Two moods", "Animated switch, both designed")}
 </div>`); } },

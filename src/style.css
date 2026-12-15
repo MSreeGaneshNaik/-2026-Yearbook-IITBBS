@@ -7,7 +7,7 @@
   --r-xl: 44px; --r-l: 32px; --r-m: 24px; --r-s: 16px;
   --pad: clamp(16px, 3.2vw, 32px);
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --font: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font: "Manrope Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --step-small: 0.8125rem; --step-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --step-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); --step-head: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
   --step-hero: clamp(3rem, 1.6rem + 7vw, 8.5rem);
@@ -85,7 +85,7 @@ kbd { font: 600 var(--step-small)/1 var(--font); background: var(--surface); bor
 .book-stage { --bw: clamp(200px, 26vw, 330px); --bt: calc(var(--bw) * .1); width: var(--bw); aspect-ratio: 1557 / 1999; perspective: 1700px; position: relative; }
 .book-stage::after { content: ""; position: absolute; left: 4%; right: -6%; bottom: -26px; height: 40px; border-radius: 50%; background: rgba(0, 0, 0, .28); filter: blur(18px); z-index: -1; transition: transform .6s var(--ease); }
 .book-stage.open::after { transform: translateX(0) scaleX(2); }
-.book { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.book { position: absolute; inset: 0; transform-style: preserve-3d; }
 .board { position: absolute; inset: 0; transform: translateZ(calc(var(--bt) * -1)); background: #7d1612; border-radius: 4px 16px 16px 4px; }
 .block { position: absolute; inset: 5px 8px 5px 0; transform-style: preserve-3d; transform: translateZ(-1px); }
 .edge { position: absolute; background: repeating-linear-gradient(90deg, #f6f2e8 0 2px, #ddd6c6 2px 3px); }
@@ -160,14 +160,7 @@ main > section:not(.hero) { padding: clamp(96px, 12vw, 200px) var(--pad) 0; }
 .strip .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--step-small); margin-top: 6px; font-variant-numeric: tabular-nums; }
 .nophoto { width: 100%; height: 100%; display: grid; place-items: center; font-size: 3rem; font-weight: 300; color: var(--muted); }
 
-/* gallery of printed pages */
-.gallery-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
 .pager { display: flex; gap: 8px; }
-.strip-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(160px, 20vw, 260px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; }
-.pg { scroll-snap-align: start; text-decoration: none; display: grid; gap: 10px; }
-.pg img { width: 100%; aspect-ratio: 1557 / 1999; object-fit: cover; border-radius: var(--r-m); background: var(--sunk); transition: transform .3s var(--ease); }
-.pg:hover img { transform: translateY(-4px) rotate(-1deg); }
-.pg span { font-size: var(--step-small); color: var(--muted); padding-inline: 6px; }
 
 /* add your page: a card on a wall of real faces */
 .add { position: relative; display: grid; place-items: center; min-height: 760px; overflow: hidden; border-radius: var(--r-xl); margin: clamp(96px, 12vw, 200px) var(--pad) 0; padding: 0 !important; }
@@ -228,8 +221,6 @@ dialog.profile::backdrop { background: rgba(12, 12, 11, .6); }
 .p-read-title { position: absolute; left: 22px; right: 22px; bottom: 20px; opacity: 0; transform: translateY(18px); transition: opacity .4s .25s, transform .7s .2s var(--ease); }
 .p-big { font-size: clamp(2.25rem, 1.8rem + 2vw, 3rem); font-weight: 300; letter-spacing: .03em; text-transform: uppercase; line-height: 1; margin-top: 6px; color: var(--j-ink); }
 .cap.gold { color: var(--j-gold); }
-.p-photo .printed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #f4f3f0; z-index: 3; opacity: 0; transform: scale(.97); transition: opacity .3s, transform .45s var(--ease); pointer-events: none; }
-.profile.print .printed { opacity: 1; transform: none; pointer-events: auto; }
 .p-nav { position: absolute; left: 30px; right: 30px; bottom: 30px; display: flex; gap: 10px; align-items: center; z-index: 4; }
 .p-mid { flex: 1; display: flex; gap: 8px; justify-content: center; }
 .p-read { flex: 1; height: 60px; border-radius: 999px; border: 0; background: #121212; color: #f4f3f0; font: 600 var(--step-small)/1 var(--font); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: transform .15s var(--ease), opacity .3s; }
@@ -307,7 +298,7 @@ dialog.profile::backdrop { background: rgba(12, 12, 11, .6); }
 @keyframes bob { 50% { translate: 0 -4px; } }
 @keyframes hum { 50% { scale: 1.06; } }
 
-/* desktop bento: every answer at once, plus the stream object and the printed page */
+/* desktop bento: every answer at once, plus the stream object */
 .desk-only { display: none; }
 @media (min-width: 960px) {
   .desk-only { display: flex; }
@@ -315,13 +306,9 @@ dialog.profile::backdrop { background: rgba(12, 12, 11, .6); }
   .p-grid .span2 { grid-column: span 2; }
   .p-grid .p-card { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 168px; }
   .p-grid .p-card.gold p { font-size: 1.375rem; font-weight: 300; line-height: 1.2; }
-  .obj-tile { align-items: center; justify-content: center !important; background: radial-gradient(120% 90% at 50% 20%, #f2f0ec, #dedbd5); }
+  .obj-tile { grid-column: 4; grid-row: 1 / span 2; align-items: center; justify-content: center !important; background: radial-gradient(120% 90% at 50% 20%, #f2f0ec, #dedbd5); }
   .obj-tile .obj { width: 120px; height: 120px; }
   .obj-tile .cap { text-align: center; }
-  .page-tile { grid-row: span 2; position: relative; padding: 0 !important; overflow: hidden; border: 0; cursor: pointer; font: inherit; }
-  .page-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
-  .page-tile:hover img { transform: scale(1.04); }
-  .page-tile span { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 40px; border-radius: 999px; background: rgba(18,18,18,.72); color: #f4f3f0; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
   [data-theme="dark"] .obj-tile { background: radial-gradient(120% 90% at 50% 20%, #2e2d2a, #232321); }
 }
 @media (min-width: 960px) {
@@ -333,12 +320,10 @@ dialog.profile::backdrop { background: rgba(12, 12, 11, .6); }
   .obj-tile .cap { color: #6a665f; }
 }
 @media (min-width: 960px) {
-  .page-tile { grid-column: 4; grid-row: 1 / span 2; }
   .p-body > .p-card.wide:first-child { padding-right: 104px; }
 }
 @media (min-width: 960px) {
   .p-grid { align-items: stretch; }
-  .page-tile { grid-row: 1 / span 3; align-self: stretch; min-height: 320px; }
 }
 @media (min-width: 960px) { .p-card .lead { font-size: clamp(1.4rem, .9rem + 1vw, 1.9rem); } }
 @media (min-width: 960px) {
@@ -349,3 +334,53 @@ dialog.profile::backdrop { background: rgba(12, 12, 11, .6); }
   [data-theme="dark"] .obj-tile .cap { color: var(--j-muted); }
 }
 html[data-framed] body { display: none !important; }
+
+/* ---------- v2: mark, tab bar, seal button, page art, desktop profile header ---------- */
+.mark { display: inline-flex; align-items: center; gap: 10px; --mark-cut: var(--surface); color: var(--ink); }
+.mark b { font-weight: 700; letter-spacing: .08em; font-size: .95rem; }
+.mark span { font-weight: 300; margin-left: -4px; }
+.logo { flex: none; display: block; }
+
+.tabbar { display: none; }
+@media (max-width: 760px) {
+  .bar nav, .bar .search-btn { display: none; }
+  .tabbar { position: fixed; z-index: 40; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; gap: 2px; padding: 6px; border-radius: 999px;
+    background: color-mix(in oklab, var(--surface) 70%, transparent); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: 0 10px 30px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.45); }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; min-width: 62px; padding: 7px 8px 6px; border-radius: 999px; text-decoration: none; color: var(--muted);
+    font-size: .6875rem; font-weight: 600; letter-spacing: .01em; transition: background .25s, color .25s, transform .15s; }
+  .tabbar a:active { transform: scale(.94); }
+  .tabbar a[aria-current] { color: var(--ink); background: color-mix(in oklab, var(--ink) 9%, transparent); }
+  .tabbar a[aria-current] svg { stroke: #e8562a; }
+  body { padding-bottom: 96px; }
+  body:has(dialog[open]) .tabbar { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--surface); backdrop-filter: none; } }
+
+.seal-btn { display: inline-flex; align-items: center; gap: .8em; align-self: flex-start; margin-top: auto; padding: .55em 1.3em .55em .55em; border-radius: 999px;
+  background: #1d1d1b; color: #f4f3f0; text-decoration: none; --mark-cut: #1d1d1b; box-shadow: 0 10px 24px rgba(0,0,0,.18), inset 0 0 0 1px rgba(201,185,154,.4);
+  transition: transform .2s var(--ease); }
+.seal-btn .logo { width: auto; height: 2.6em; }
+.seal-btn span { display: grid; line-height: 1.2; }
+.seal-btn b { font-size: .95em; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+.seal-btn small { font-size: .7em; color: #c9b99a; letter-spacing: .04em; }
+.seal-btn:hover { transform: translateY(-2px); }
+
+/* the book's pages: paper with the IIT BBS emblem as a faint watermark, a champagne rule frame and a fine dot grid */
+.page { background:
+    url("/iitbbs-watermark.svg") right -24% bottom -16% / 74% 70% no-repeat,
+    radial-gradient(circle, rgba(138,117,80,.14) .6px, transparent .8px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #faf7f0, #f2ece0);
+  box-shadow: inset 0 0 0 calc(var(--bw) * .018) #faf7f0, inset 0 0 0 calc(var(--bw) * .021) rgba(138,117,80,.35); }
+
+/* desktop profile keeps the site header above it, like the phone layout */
+dialog.profile > .p-header { display: none; }
+@media (min-width: 960px) {
+  dialog.profile { margin-top: 92px; height: min(860px, 100svh - 112px); }
+  dialog.profile > .p-header { display: flex; position: fixed; top: 12px; left: var(--pad); right: var(--pad); }
+}
+@media (max-width: 760px) { .hero-actions { display: none; } }
+
+/* dark mode: the navy emblem sits on a small light squircle badge so it reads on graphite (matches the design canvas) */
+:root[data-theme="dark"] .mark .logo { background: #f4f3f0; border-radius: 12px; padding: 3px; box-sizing: content-box; }

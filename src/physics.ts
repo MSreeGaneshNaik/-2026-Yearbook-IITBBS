@@ -1,5 +1,9 @@
 // The pile: Rust/WASM physics (physics/src/lib.rs) drawn on one canvas with prebaked sprites.
 import { drawObject, type Kind } from "./objects";
+
+// three.js studio renders, loaded after first paint; null when WebGL is unavailable.
+let studioP: Promise<typeof import("./studio3d") | null> | null = null;
+export const loadStudio = () => (studioP ??= import("./studio3d").then((m) => (m.init() ? m : null)).catch(() => null));
 // Frame budget: one WASM step + N drawImage calls. Quality steps down by itself if frames run long.
 
 interface Wasm {
@@ -51,12 +55,12 @@ export class Pile {
   setDark(dark: boolean) {
     this.dark = dark;
     this.applyGravity();
-    // Night is low gravity: everything lifts off at once, with a little spin.
-    if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 700 : 300);
+    // Night is low gravity: everything lifts off at once, without spinning.
+    if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 120 : 70);
     this.kick();
   }
 
-  private applyGravity() { this.wasm?.gravity(0, this.dark ? -420 : 1700); }
+  private applyGravity() { this.wasm?.gravity(0, this.dark ? -45 : 520); }
 
   private measure() {
     const r = this.canvas.getBoundingClientRect();
@@ -69,17 +73,20 @@ export class Pile {
     const small = this.w < 700;
     const unit = small ? 30 : 44;
     for (const f of this.items.slice(0, small ? 9 : 18)) this.queue.push({ r: unit, sprite: () => this.faceSprite(f, unit) });
-    const objs: [Kind, string][] = [["gear", ""], ["gear", ""], ["chip", "YB-26"], ["chip", "ECE"], ["key", "{ }"], ["key", "⌘"], ["coil", ""], ["beam", ""], ["beam", ""], ["ingot", "MME"], ["flask", ""], ["gear", ""], ["key", "Esc"], ["coil", ""]];
-    for (const [k, l] of objs.slice(0, small ? 7 : objs.length)) { const r = unit * (k === "beam" ? 1.05 : 0.92); this.queue.push({ r, sprite: async () => this.objSprite(k, r, l) }); }
-    for (const d of "2026") this.queue.push({ r: unit * 1.1, sprite: async () => this.objSprite("digit", unit * 1.1, d) });
-    for (let i = 0; i < (small ? 2 : 4); i++) this.queue.push({ r: unit * 0.8, sprite: async () => this.objSprite("cap", unit * 0.8) });
+    const objs: [Kind, string][] = [["gear", ""], ["gear", ""], ["chip", "IITBBS"], ["chip", "ECE"], ["key", "{ }"], ["key", "⌘"], ["coil", ""], ["beam", ""], ["beam", ""], ["ingot", "MME"], ["flask", ""], ["gear", ""], ["key", "Esc"], ["coil", ""]];
+    for (const [k, l] of objs.slice(0, small ? 7 : objs.length)) { const r = unit * (k === "beam" ? 1.05 : 0.92); this.queue.push({ r, sprite: () => this.objSprite(k, r, l) }); }
+    for (const d of "2026") this.queue.push({ r: unit * 1.1, sprite: () => this.objSprite("digit", unit * 1.1, d) });
+    for (let i = 0; i < (small ? 2 : 4); i++) this.queue.push({ r: unit * 0.8, sprite: () => this.objSprite("cap", unit * 0.8) });
     for (let i = this.queue.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [this.queue[i], this.queue[j]] = [this.queue[j], this.queue[i]]; }
   }
 
-  private objSprite(kind: Kind, r: number, label = ""): Sprite {
+  private async objSprite(kind: Kind, r: number, label = ""): Promise<Sprite> {
     const s = r * 2.3;
     const { c, x } = this.canvasFor(s, s);
-    x.translate(s / 2, s / 2); drawObject(x, kind, r, label);
+    const studio = await loadStudio();
+    const real = studio?.render(kind, r * 2.05, label);
+    if (real) { const d = r * 2.05; x.drawImage(real, (s - d) / 2, (s - d) / 2, d, d); }
+    else { x.translate(s / 2, s / 2); drawObject(x, kind, r, label); }
     return { img: c, w: s, h: s };
   }
 
@@ -111,7 +118,7 @@ export class Pile {
     const sprite = await q.sprite();
     const x = q.r + Math.random() * Math.max(1, this.w - q.r * 2);
     const y = this.dark ? this.h - q.r : q.r;
-    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 300, this.dark ? -200 : 200, (Math.random() - 0.5) * 6);
+    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 40, this.dark ? -30 : 60, 0);
     if (id >= 0) this.sprites[id] = sprite;
   }
 
@@ -151,7 +158,8 @@ export class Pile {
     const d = this.dpr;
     for (let i = 0; i < n; i++) {
       const s = this.sprites[i]; if (!s) continue;
-      const x = st[i * 4], y = st[i * 4 + 1], a = st[i * 4 + 2];
+      // Boss: no spinning, only floating. Each object keeps a fixed, gentle tilt.
+      const x = st[i * 4], y = st[i * 4 + 1], a = ((i * 37) % 17 - 8) * 0.012;
       const c = Math.cos(a) * d, sn = Math.sin(a) * d;
       ctx.setTransform(c, sn, -sn, c, x * d, y * d);
       ctx.drawImage(s.img, -s.w / 2, -s.h / 2, s.w, s.h);
@@ -167,7 +175,7 @@ export class Pile {
       const id = this.wasm.pick(p.x, p.y);
       this.down = { ...p, t: performance.now(), id };
       if (id >= 0) { c.setPointerCapture(e.pointerId); this.wasm.grab(id, p.x, p.y); c.classList.add("grabbing"); }
-      else this.wasm.blast(p.x, p.y, 220, 900);
+      else this.wasm.blast(p.x, p.y, 220, 350);
       this.kick();
     });
     c.addEventListener("pointermove", (e) => {

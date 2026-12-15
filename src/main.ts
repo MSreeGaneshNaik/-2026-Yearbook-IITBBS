@@ -1,6 +1,7 @@
 import "@fontsource-variable/manrope";
 import "./style.css";
-import { h, $, asset } from "./dom";
+import { logoMark, icon } from "./mark";
+import { ui, h, $, asset } from "./dom";
 import { CONFIG } from "./config";
 import { loadLive } from "./live";
 import { mountBook } from "./book";
@@ -66,26 +67,40 @@ function header() {
   themeBtn.addEventListener("click", toggleTheme);
   const searchBtn = h("a", { class: "search-btn", href: "#search", "aria-label": "Search the yearbook" }, "Search", h("kbd", {}, "/"));
   return h("header", { class: "bar" },
-    h("a", { class: "mark", href: "#top" }, "YB", h("span", {}, "’26")),
-    h("nav", {}, h("a", { href: "#students" }, "Students"), h("a", { href: "#gallery" }, "Pages"), h("a", { href: "#add" }, "Add your page")),
+    h("a", { class: "mark", href: "#top", "aria-label": "IIT Bhubaneswar yearbook, home" }, logoMark(34), h("b", {}, "IIT BBS"), h("span", {}, "’26")),
+    h("nav", {}, h("a", { href: "#students" }, "Students"), h("a", { href: "#add" }, "Add your page")),
     h("div", { class: "bar-end" }, searchBtn, themeBtn),
   );
 }
 
+// ---------- tab bar: an iOS-style floating glass dock, phones only ----------
+const TABS = [["home", "#top", "Home"], ["people", "#students", "Students"], ["search", "#search", "Search"], ["add", "#add", "Add"]] as const;
+function tabbar() {
+  const nav = h("nav", { class: "tabbar", "aria-label": "Sections" });
+  for (const [ic, href, label] of TABS) nav.append(h("a", { href, "data-tab": href }, icon(ic), h("span", {}, label)));
+  return nav;
+}
+function markTab() {
+  const hsh = location.hash || "#top";
+  const cur = hsh.startsWith("#s-") ? "#students" : TABS.some((t) => t[1] === hsh) ? hsh : "#top";
+  for (const a of document.querySelectorAll<HTMLAnchorElement>(".tabbar a")) a.toggleAttribute("aria-current", a.dataset.tab === cur);
+}
+ui.header = header;
+
 // ---------- hero: the book and the pile ----------
-function hero(stats: { pages: number; branches: number }) {
+function hero() {
   const canvas = h("canvas", { class: "pile", "aria-hidden": "true" });
   const bookHost = h("div", { class: "book-host" });
   const sec = h("section", { class: "hero", id: "top" },
     canvas,
     h("div", { class: "hero-copy" },
       h("h1", {}, "Class of 2026"),
-      h("p", { class: "lede" }, `The IIT Bhubaneswar yearbook. ${stats.pages} pages, ${stats.branches} branches, one batch. Open the book, or grab a photo and throw it.`),
+      h("p", { class: "lede" }, "The yearbook of the IIT Bhubaneswar graduates of 2026. Open the book, or grab a photo and throw it."),
     ),
     bookHost,
     h("div", { class: "hero-actions" }, h("a", { class: "btn", href: "#students" }, "Find a classmate"), h("a", { class: "link", href: "#search" }, "Search any answer")),
   );
-  mountBook(bookHost, asset("pages/001.webp"), stats);
+  mountBook(bookHost, asset("pages/001.webp"));
   return { sec, canvas };
 }
 
@@ -124,7 +139,7 @@ function tile(s: Student, i: number) {
     h("div", { class: "strip" },
       h("strong", {}, s.name),
       h("span", { class: "nick" }, s.nickname ? `“${s.nickname}”` : " "),
-      h("span", { class: "meta" }, h("span", {}, s.program), h("span", {}, s.page ? `p. ${s.page}` : "new")),
+      h("span", { class: "meta" }, h("span", {}, s.program), h("span", {}, s.page ? "’26" : "new")),
     ),
   );
 }
@@ -155,7 +170,7 @@ function applyFilter() {
   for (const el of gridEl.querySelectorAll<HTMLElement>("h3.prog")) {
     el.hidden = ![...gridEl.querySelectorAll<HTMLElement>(`.tiles[data-program="${CSS.escape(el.dataset.program!)}"]`)].some((t) => !t.hidden);
   }
-  countEl.textContent = shown === students.length ? `${shown} people` : `${shown} of ${students.length}`;
+  countEl.textContent = shown ? "" : "Nobody here yet.";
 }
 
 function chipRow(label: string, values: string[], key: "program" | "branch") {
@@ -190,27 +205,6 @@ function studentsSection() {
   return sec;
 }
 
-// ---------- the printed pages, as a strip you can flip through ----------
-function gallery() {
-  const strip = h("div", { class: "strip-scroll", tabindex: "0", "aria-label": "Printed yearbook pages" });
-  const byPage = new Map(students.filter((s) => s.page).map((s) => [s.page!, s]));
-  for (let p = 1; p <= 200; p++) {
-    const s = byPage.get(p);
-    const n = String(p).padStart(3, "0");
-    strip.append(h("a", { class: "pg", href: s ? `#s-${s.id}` : "#top", "aria-label": s ? `Page ${p}, ${s.name}` : `Page ${p}` },
-      h("img", { src: asset(`thumbs/${n}.webp`), alt: "", loading: "lazy", decoding: "async", width: "360", height: "462" }),
-      h("span", {}, s ? `${p}. ${s.name}` : `${p}. Cover`)));
-  }
-  const step = (d: number) => strip.scrollBy({ left: d * strip.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  strip.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
-  return h("section", { class: "gallery", id: "gallery" },
-    h("div", { class: "gallery-head" }, h("h2", {}, "All 200 printed pages"),
-      h("div", { class: "pager" },
-        Object.assign(h("button", { type: "button", class: "chip", "aria-label": "Previous pages" }, "Back"), { onclick: () => step(-1) }),
-        Object.assign(h("button", { type: "button", class: "chip", "aria-label": "Next pages" }, "Next"), { onclick: () => step(1) }))),
-    strip);
-}
-
 // ---------- add your page ----------
 function addSection() {
   const wall = h("div", { class: "wall", "aria-hidden": "true" });
@@ -221,7 +215,7 @@ function addSection() {
   return h("section", { class: "add", id: "add" }, wall,
     h("div", { class: "card" },
       h("h2", {}, "Not in the book yet?"),
-      h("p", {}, "Fill in one form with your roll number, a photo and your answers. Your page shows up here on its own within about five minutes, no reprint needed."),
+      h("p", {}, "Fill in one form with your roll number, a photo and your answers. Your page shows up here on its own within minutes, no reprint needed."),
       h("p", {}, "Spotted a typo on your page? Send the form again with the same roll number. The newest entry wins."),
       form));
 }
@@ -245,6 +239,7 @@ function reveal() {
 
 // ---------- routing ----------
 function route() {
+  markTab();
   const id = location.hash.slice(1);
   if (id.startsWith("s-")) { const s = byId.get(id.slice(2)); if (s) return openProfile(s, students, isDark()); }
   closeProfile();
@@ -259,12 +254,11 @@ async function boot() {
   printed = (await res.json()) as Student[];
   students = [...printed].sort(sortAll);
   for (const s of students) byId.set(s.id, s);
-  const stats = { pages: students.length, branches: new Set(students.map((s) => s.branch)).size };
 
   const app = $("#app");
-  const { sec, canvas } = hero(stats);
-  const main = h("main", { class: "sheet-main" }, sec, directory(), studentsSection(), gallery(), addSection());
-  app.replaceChildren(header(), main, footer());
+  const { sec, canvas } = hero();
+  const main = h("main", { class: "sheet-main" }, sec, directory(), studentsSection(), addSection());
+  app.replaceChildren(header(), main, footer(), tabbar());
   for (const el of document.querySelectorAll("main > section:not(.hero) h2, .group, .card, .sheet .note")) el.classList.add("reveal");
 
   search = createSearch(students, (s) => (location.hash = `#s-${s.id}`));
