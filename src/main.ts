@@ -10,9 +10,14 @@ import { loadYearbook } from "./core";
 import { mountSymbols } from "./symbols";
 import { Reader, type Where } from "./reader";
 import { mountCrowd } from "./crowd";
+import { mountLoader } from "./loader";
 
 const WASM = new URL("physics.wasm", document.baseURI).href;
 const $ = (id: string) => document.getElementById(id)!;
+
+// loading screen first: the emblem assembles while data, fonts and the 3D book load
+const emblem = fetch("assets/emblem.svg").then((r) => r.text());
+const loader = mountLoader(emblem);
 
 // menu
 const burger = $("burger"), menu = $("menu");
@@ -45,7 +50,7 @@ deep();
 addEventListener("hashchange", deep);
 
 // three.js is the heaviest part of the page: fetched only after everything above is live
-const emblem = fetch("assets/emblem.svg").then((r) => r.text());
 const hero = await import("./hero").then((m) => m.mountHero(reader, emblem)).catch(() => null);
 if (hero) open = hero.open;
 else { $("load").remove(); $("go").classList.add("on"); }
+loader.done();
