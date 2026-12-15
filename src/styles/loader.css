@@ -1,5 +1,7 @@
 /* Loading screen (src/loader.ts). The overlay is in index.html so it paints with the first frame. */
 html.ld-on{overflow:hidden}
+/* hero reveals (.rv, reveal.ts) wait behind the loader and play as it fades, instead of finishing unseen */
+html.ld-on .rv.in{opacity:0;transform:translate3d(0,22px,0)}
 .loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:clamp(16px,3vh,26px);
   background:radial-gradient(120% 80% at 50% 42%,var(--bg1),var(--bg2));will-change:opacity;
   animation:ld-safety .6s ease 9s forwards} /* no-JS / script error: get out of the way */
