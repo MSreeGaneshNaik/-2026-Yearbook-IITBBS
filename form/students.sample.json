@@ -1,0 +1,23 @@
+[
+  {
+    "roll": "22CS01013",
+    "name": "TEST KID",
+    "nickname": "",
+    "program": "B.Tech",
+    "branch": "Electrical Engineering",
+    "photo": "photos/22cs01013.jpg",
+    "answers": {
+      "precious_memory": "answer",
+      "life_lesson": "answer",
+      "will_miss": "answer",
+      "best_about_batch": "answer"
+    },
+    "partners_in_crime": [],
+    "testimonials": [
+      {
+        "from": "Pal",
+        "text": "legend"
+      }
+    ]
+  }
+]
