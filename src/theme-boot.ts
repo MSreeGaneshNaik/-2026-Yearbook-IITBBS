@@ -1,8 +1,9 @@
 // Runs before first paint so the page never flashes the wrong theme.
-try {
-  const t = localStorage.getItem("yb-theme");
-  document.documentElement.dataset.theme = t === "dark" || t === "light" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-} catch { /* storage blocked */ }
+import { readTheme } from "./core/theme";
+document.documentElement.dataset.theme = readTheme({
+  storage: (() => { try { return localStorage; } catch { return null; } })(),
+  prefersDark: () => matchMedia("(prefers-color-scheme: dark)").matches,
+});
 
 // Pages cannot send a frame-ancestors header, so refuse to render inside another site's frame (clickjacking).
 // The claude.ai preview build sets VITE_EMBED=1; the Pages build never does.

@@ -5,9 +5,9 @@
     "wasm": "cargo build --manifest-path physics/Cargo.toml --release --target wasm32-unknown-unknown && cp physics/target/wasm32-unknown-unknown/release/yb_physics.wasm public/physics.wasm",
     "dev": "vite",
     "build": "npm run wasm && tsc && vite build",
-    "check": "tsc",
+    "check": "tsc && tsc -p tests",
     "preview": "vite preview",
-    "test": "rolldown tests/live.test.ts --file .test/live.test.mjs --platform node && node --test .test/live.test.mjs",
+    "test": "rolldown tests/core.test.ts --file .test/core.test.mjs --platform node && node --test .test/core.test.mjs",
     "readme": "node docs/readme/src/render.mjs"
   },
   "devDependencies": {
