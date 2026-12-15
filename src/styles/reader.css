@@ -40,10 +40,12 @@ html.reading{background:#d9d5ce} /* the scrollbar gutter (scrollbar-gutter:stabl
 .book.one{width:var(--pw)}
 .book::before{transition:opacity .4s}
 .book.unfold::before{opacity:0}
-.book.unfold{will-change:transform}
+/* a deep perspective: the swinging cover lifts a little, without ballooning */
+.book.unfold{will-change:transform;perspective:4800px}
 .flap{position:absolute;z-index:8;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;pointer-events:none}
 .flap>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.flap>.pg{transform:rotateY(180deg);border-radius:14px}
+/* the cover's inside: once flipped it is exactly the left page, edges and all (see .slot.l) */
+.flap>.pg{transform:rotateY(180deg);border-radius:14px 0 0 14px;box-shadow:-2px 0 0 #efe9de,-4px 0 0 #dcd4c6,-6px 0 0 #ece6db}
 .slot{position:absolute;top:0;width:var(--pw);height:var(--ph);overflow:hidden;contain:strict}
 .slot.l{left:0;border-radius:14px 0 0 14px;box-shadow:-2px 0 0 #efe9de,-4px 0 0 #dcd4c6,-6px 0 0 #ece6db}
 .slot.r{left:var(--pw);border-radius:0 14px 14px 0;box-shadow:2px 0 0 #efe9de,4px 0 0 #dcd4c6,6px 0 0 #ece6db}
@@ -182,21 +184,24 @@ html.reading{background:#d9d5ce} /* the scrollbar gutter (scrollbar-gutter:stabl
   box-shadow:0 1px 0 rgb(255 255 255 / .7) inset,0 22px 44px -26px rgb(40 30 20 / .4)}
 .port .pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .port .cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:6cqw 6cqw 8cqw;text-align:center}
-/* a soft mist only behind the caption text; the rest of the photo stays clear */
-.port .cap::before{content:"";position:absolute;z-index:-1;inset:-18% -4% -12%;pointer-events:none;
-  background:radial-gradient(closest-side,rgb(243 241 237 / .86) 45%,rgb(243 241 237 / .5) 72%,rgb(243 241 237 / 0))}
+/* where the name would cover a face, the caption moves to the top (students.json capTop) */
+.port .cap.up,.book.one .port .cap.up{top:0;bottom:auto;padding:7cqw 6cqw 4cqw}
+/* a soft mist only behind the name; the rest of the photo stays clear */
+.port .name,.port .nick{position:relative;width:fit-content;margin-inline:auto}
+.port .name::before,.port .nick::before{content:"";position:absolute;z-index:-1;inset:-34% -9% -30%;pointer-events:none;
+  background:radial-gradient(closest-side,rgb(243 241 237 / .84) 42%,rgb(243 241 237 / .45) 70%,rgb(243 241 237 / 0))}
+.port .nick::before{inset:-30% -14%}
 .read{display:none}
 .book.one .port .cap{bottom:calc(9cqw + 46px);padding-bottom:2cqw}
 .book.one .read{position:absolute;z-index:3;left:50%;bottom:7cqw;translate:-50% 0;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border:0;cursor:pointer;
   font:600 15px var(--sans);color:#fff;background:var(--ink);border-radius:999px;white-space:nowrap;box-shadow:0 10px 24px -10px rgb(0 0 0 / .5);transition:scale .3s var(--ease)}
 .read:active{scale:.97}
 .read svg{width:16px;height:16px}
-.port .tag{align-self:center}
 .name{margin:3cqw 0 .6cqw;font:300 clamp(20px,6.6cqw,44px)/1.04 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
 .nick{margin:0;font:400 clamp(14px,3.6cqw,21px)/1.3 var(--display);letter-spacing:-.01em;
   background:linear-gradient(180deg,#e9d6b0,#a8874f 70%,#d9bf8c);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* on a photo the pale foil disappears into bright clothes; a deeper gold keeps the nickname readable */
-.port .nick{background-image:linear-gradient(180deg,#9a7a42,#6b5024)}
+.port .nick{background:none;color:#6b5024;text-shadow:0 0 2px rgb(243 241 237 / .95),0 0 8px rgb(243 241 237 / .8)}
 
 /* profile: answers page */
 .scr{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5cqw 5cqw 10cqh;display:flex;flex-direction:column;gap:2.4cqw}
@@ -264,3 +269,9 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
 
 @media (max-width:600px){.rb:not(.back) .lbl{display:none}.rb:not(.rnd):not(.back){padding:0;width:40px}}
 @media (prefers-reduced-motion:reduce){.reader::before,.reader *,.reader *::before,.reader *::after{animation:none!important;transition:none!important}}
+
+/* ---------- reveal (reveal.ts): fade and rise the first time a block comes into view ---------- */
+.rv{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv:nth-child(2){transition-delay:.06s}.rv:nth-child(3){transition-delay:.12s}.rv:nth-child(4){transition-delay:.18s}.rv:nth-child(n+5){transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}

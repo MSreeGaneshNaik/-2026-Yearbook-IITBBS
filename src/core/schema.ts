@@ -32,6 +32,8 @@ export interface Student {
   links?: Partial<Record<Net, string>>;
   /** Moments photos, in order: two group photos and one to remember forever. */
   gallery?: string[];
+  /** The portrait's name would cover the face at the bottom, so it sits at the top. */
+  capTop?: boolean;
   /** Only the questions in VISIBLE_ANSWERS. */
   answers: Partial<Record<AnswerKey, string>>;
 }
