@@ -1,0 +1,21 @@
+{
+  "name": "iitbbs-yearbook-2026",
+  "version": "1.0.0",
+  "scripts": {
+    "wasm": "cargo build --manifest-path physics/Cargo.toml --release --target wasm32-unknown-unknown && cp physics/target/wasm32-unknown-unknown/release/yb_physics.wasm public/physics.wasm",
+    "dev": "vite",
+    "build": "npm run wasm && tsc && vite build",
+    "check": "tsc",
+    "preview": "vite preview",
+    "test": "rolldown tests/live.test.ts --file .test/live.test.mjs --platform node && node --test .test/live.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2"
+  },
+  "private": true,
+  "type": "module"
+}
