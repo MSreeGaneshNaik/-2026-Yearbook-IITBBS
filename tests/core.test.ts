@@ -163,3 +163,22 @@ test("fold: a flat page stays put, a turned page lands face-up on the left, the 
   const far = fold(pw, ph, ph, { x: -5 * pw, y: -ph });
   assert.ok(Math.hypot(far.p.x, far.p.y - ph) <= pw + 1e-6);
 });
+
+test("moments: only real photos can expand; a profile with none shows still placeholders", () => {
+  const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
+  const book = bookFrom(yb.groups);
+  const gal = (has: boolean) => {
+    const i = book.pages.findIndex((p) => p.t === "ans" && !!p.s.gallery?.length === has);
+    return render(book, i, yb.students).match(/<div class="gal[^]*?<\/div>/)![0];
+  };
+  const full = gal(true), empty = gal(false);
+  assert.equal(full.match(/<figure/g)!.length, full.match(/<img/g)!.length, "every shown slot has a photo");
+  assert.ok(!full.includes("bare"));
+  assert.ok(empty.includes('class="gal bare"') && !empty.includes("tabindex") && !empty.includes("<img"));
+});
+
+test("data: no answer still carries a printed question glued in by the OCR", () => {
+  for (const s of JSON.parse(readFileSync("public/data/students.json", "utf8")))
+    for (const [k, v] of Object.entries(s.answers ?? {}))
+      assert.ok(!/what will you miss the most|most precious memory\?|one life lesson\?/i.test(String(v)), `${s.id} ${k}`);
+});

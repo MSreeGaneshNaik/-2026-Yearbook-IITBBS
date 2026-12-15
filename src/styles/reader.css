@@ -235,8 +235,10 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
   transition:flex-grow .7s cubic-bezier(.2,.8,.2,1)}
 .ph::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9a888' stroke-width='1.2'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M4 17l5-4 4 3 3-2 4 3'/%3E%3C/svg%3E") center 38%/max(26px,6cqw) no-repeat}
 .ph span{position:relative;font:500 clamp(10px,2cqw,12.5px)/1.2 var(--sans);color:#5f5b55;background:rgb(255 255 255 / .8);padding:.45em .9em;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.gal:hover .ph,.gal:focus-within .ph{flex-grow:.7}
-.gal .ph:hover,.gal .ph:focus-visible{flex-grow:2.4}
+/* only real photos expand (hover, or tap/click); empty placeholders stay still */
+.gal:not(.bare):hover .ph,.gal:not(.bare):focus-within .ph{flex-grow:.7}
+.gal:not(.bare) .ph:hover,.gal:not(.bare) .ph:focus{flex-grow:2.4}
+.bare .ph{cursor:default}
 .mom .pnote{margin:1.4cqw .6cqw 0;font-size:clamp(11px,2.1cqw,13px);color:#8d877e}
 
 /* ---------- phones: a profile's answers in a full-screen sheet ---------- */

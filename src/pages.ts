@@ -66,6 +66,13 @@ function nets(s: Student) {
   return chips ? `<section class="card net"><h3 class="q"><i></i>Find me online</h3><div class="chips">${chips}</div></section>` : "";
 }
 
+/** Moments: only uploaded photos show and expand; with none yet, three still placeholders. */
+function moments(s: Student) {
+  const pics = MOMENTS.flatMap((m, i) => s.gallery?.[i] ? [`<figure class="ph" tabindex="0"><img src="${esc(s.gallery[i])}" alt="${m} of ${esc(s.name)}" loading="lazy" decoding="async"><span>${m}</span></figure>`] : []);
+  return pics.length ? `<div class="gal">${pics.join("")}</div>`
+    : `<div class="gal bare">${MOMENTS.map((m) => `<figure class="ph"><span>${m}</span></figure>`).join("")}</div><p class="pnote">Photos coming soon.</p>`;
+}
+
 /** Branch tag, name and nickname: the portrait's caption and the reading sheet's header. */
 const who = (s: Student) => `<span class="tag"><b></b>B.Tech · ${esc(branchOf(s.branch).short)}</span><h2 class="name">${esc(s.name)}</h2>${s.nickname ? `<p class="nick">“${esc(s.nickname)}”</p>` : ""}`;
 
@@ -115,7 +122,7 @@ ${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><b
 <div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd>${esc(s.roll)}</dd></div><div><dt>Birthday</dt><dd>${esc(s.birthday)}</dd></div></dl></section>
 ${nets(s)}
 ${cards ? `<div class="cards">${cards}</div>` : ""}
-<section class="mom"><h3 class="q"><i></i>Moments</h3><div class="gal">${MOMENTS.map((m, i) => `<figure class="ph" tabindex="0">${s.gallery?.[i] ? `<img src="${esc(s.gallery[i])}" alt="${m} of ${esc(s.name)}" loading="lazy" decoding="async">` : ""}<span>${m}</span></figure>`).join("")}</div>${s.gallery?.some(Boolean) ? "" : '<p class="pnote">Photos coming soon.</p>'}</section>
+<section class="mom"><h3 class="q"><i></i>Moments</h3>${moments(s)}</section>
 </div>${pno}`;
     }
   }
