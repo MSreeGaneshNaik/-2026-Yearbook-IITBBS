@@ -42,6 +42,7 @@ export function fromSnapshot(raw: unknown): Student[] {
       roll: strict(r.roll, ROLL), birthday: clean(r.birthday, 24) || undefined, passport: strict(r.passport, PHOTO),
       links: Object.fromEntries((Object.keys(NET) as Net[]).flatMap((k) => { const u = strict((r.links as Record<string, unknown> | undefined)?.[k], NET[k]); return u ? [[k, u]] : []; })),
       gallery: Array.isArray(r.gallery) ? r.gallery.slice(0, 3).map((g) => strict(g, PHOTO) ?? "") : undefined,
+      capTop: r.capTop === true || undefined,
       answers: Object.fromEntries(VISIBLE_ANSWERS.map((k) => [k, clean(a[k], 1200)]).filter(([, v]) => v)),
     });
   }
