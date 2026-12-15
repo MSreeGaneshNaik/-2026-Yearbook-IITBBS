@@ -5,7 +5,8 @@ try {
 } catch { /* storage blocked */ }
 
 // Pages cannot send a frame-ancestors header, so refuse to render inside another site's frame (clickjacking).
-if (window.top !== window.self) {
+// The claude.ai preview build sets VITE_EMBED=1; the Pages build never does.
+if (import.meta.env.VITE_EMBED !== "1" && window.top !== window.self) {
   document.documentElement.setAttribute("data-framed", "");
   try { window.top!.location.href = window.location.href; } catch { /* cross-origin top: stay hidden */ }
 }

@@ -34,7 +34,8 @@ export class Pile {
 
   async start(wasmUrl: string) {
     const res = await fetch(wasmUrl);
-    const { instance } = await WebAssembly.instantiateStreaming(res, {});
+    // Some hosts serve .wasm without the application/wasm type; compile from bytes then.
+    const { instance } = await WebAssembly.instantiateStreaming(res.clone(), {}).catch(async () => WebAssembly.instantiate(await res.arrayBuffer(), {}));
     this.wasm = instance.exports as unknown as Wasm;
     this.measure();
     this.wasm.reset(this.w, this.h);
