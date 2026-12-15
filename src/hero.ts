@@ -1,4 +1,5 @@
 // The landing hero: a photoreal leather yearbook rising out of a glowing mist (three.js).
+// After the loader it rises out of the mist, turning once, into its place (intro()).
 // Scroll reveals it 1:1 with the page. A click hands over to the HTML reader at once: the open book starts as a
 // snapshot of this closed one in the same place and size, and its cover swings open there (reader.ts unfold()).
 import * as THREE from "three";
@@ -27,7 +28,7 @@ void main(){
   gl_FragColor=vec4(vec3(.75+.5*f),a);
 }`;
 
-export interface Hero { open(where: Where): void }
+export interface Hero { open(where: Where): void; intro(): void }
 
 export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Promise<Hero | null> {
   const $ = (id: string) => document.getElementById(id)!;
@@ -42,7 +43,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius
-  renderer.shadowMap.autoUpdate = false; // the book never moves: shadows render again only when it hides or shows
+  renderer.shadowMap.autoUpdate = false; // the book only moves during its entrance: shadows render again only then, or when it hides or shows
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -170,6 +171,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   let veil = 0; // when the reader's backdrop has covered the hero and the mist can stop
   function open(to: Where) {
     if (reader.isOpen) return;
+    if (rise !== -1) settle();
     if (!built || !visible || reduce || to !== "first") { reader.open(to); return; }
     const at = rectOf(), c = canvas.getBoundingClientRect(), y = camera.position.y, was = smokes.map((m) => m.visible);
     // snapshot front-on and centred, so the whole cover is in frame even while it is half below the fold.
@@ -190,13 +192,35 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   }
   reader.onClose = () => { if (!built) return; show(true); root.classList.remove("booking"); lastY = -1; kick(); };
 
+  // ---------- entrance: once the loader hands over, the book rises from below the fold into place, turning once ----------
+  const RISE_MS = 1700, TURN_MS = 1900;
+  let rise = -2, drop = 0; // rise: -2 waiting for the loader (book hidden), -1 in place, else the start time
+  function intro() {
+    if (rise !== -2) return;
+    if (reduce || !visible) { settle(); kick(); return; }
+    drop = BH / 2 - scrollY0 + viewH / 2 + 0.5; // the cover's top edge starts just under the bottom of the screen
+    rise = performance.now() + 120;
+    kick();
+  }
+  function settle() { rise = -1; book.visible = true; book.position.y = 0; book.rotation.y = 0; renderer.shadowMap.needsUpdate = dirty = true; }
+  function entrance(now: number) {
+    if (rise === -2) { book.visible = false; return; }
+    const t = now - rise;
+    if (t >= TURN_MS) { settle(); return; }
+    const p = Math.min(1, Math.max(0, t / RISE_MS)), q = Math.max(0, t / TURN_MS);
+    book.visible = true;
+    book.position.y = -drop * (1 - p) ** 3; // ease-out: quick out of the mist, gentle landing
+    book.rotation.y = -Math.PI * 2 * (1 - q) ** 2.2; // one full turn, slowing to front-on
+    renderer.shadowMap.needsUpdate = dirty = true;
+  }
+
   // ---------- pointer: the book is the button ----------
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const hit = (e: MouseEvent) => {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    return built && ray.intersectObject(book, true).length > 0;
+    return built && rise === -1 && ray.intersectObject(book, true).length > 0;
   };
   canvas.addEventListener("click", (e) => { if (hit(e)) open("first"); });
   let hov = 0;
@@ -211,6 +235,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   function tick(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     follow();
+    if (rise !== -1) entrance(now);
     camera.position.set(0, scrollY0, scrollZ);
     const a = reader.isOpen && now > veil ? 0 : mistA, mist = a > 0.005 && !reduce; // nothing moves behind an open book
     if (mist) time += dt;
@@ -220,7 +245,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     acc += dt; frames++;
     if (frames === 30) { if (acc / frames > 0.0185 && dpr > 1) { slow++; if (slow > 1) { dpr = Math.max(1, dpr - 0.25); resize(); slow = 0; } } else slow = 0; acc = 0; frames = 0; }
     // keep ticking only while something moves; scroll, resize and clicks wake the loop again
-    if (mist && visible && !document.hidden) requestAnimationFrame(tick);
+    if ((mist || rise >= 0) && visible && !document.hidden) requestAnimationFrame(tick);
     else running = false;
   }
   addEventListener("scroll", kick, { passive: true });
@@ -235,5 +260,5 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   built = true; dirty = true;
   canvas.classList.add("on"); $("load").style.opacity = "0";
   kick();
-  return { open };
+  return { open, intro };
 }

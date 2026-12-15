@@ -55,4 +55,5 @@ addEventListener("hashchange", deep);
 const hero = await import("./hero").then((m) => m.mountHero(reader, emblem)).catch(() => null);
 if (hero) open = hero.open;
 else { $("load").remove(); $("go").classList.add("on"); }
-loader.done();
+// the loader hands over: its emblem flies into the header while the page reveals, and the book rises into place
+void loader.done().then(() => hero?.intro());
