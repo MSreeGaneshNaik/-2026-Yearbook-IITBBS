@@ -147,9 +147,9 @@ def hero():
            f".pop{{transform-box:fill-box;transform-origin:center}}"
            f".flt{{animation:9s ease-in-out infinite}}{fl_css}"
            f".book{{transform:translateY(300px);animation:rise 2.2s {EXPO} .7s both}}@keyframes rise{{to{{transform:none}}}}"
-           f".mist{{animation:mist 2.6s ease-out .7s both}}@keyframes mist{{from{{opacity:1;transform:translateY(-160px)}}to{{opacity:.85}}}}"
+           f".mist{{animation:mist 2.6s ease-out .7s both}}@keyframes mist{{from{{opacity:1;transform:translateY(-160px)}}to{{opacity:.5;transform:translateY(70px)}}}}"
            f".cta{{opacity:0;transform:translateY(14px);animation:drop .8s {EXPO} 2.1s both}}"
-           f".ping{{transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out 2.4s infinite}}@keyframes ping{{0%{{opacity:.9;transform:scale(1)}}80%,100%{{opacity:0;transform:scale(3.2)}}}}")
+           f".ping{{transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out 2.4s infinite}}@keyframes ping{{0%{{opacity:.9;transform:scale(1)}}80%,100%{{opacity:0;transform:scale(2.4)}}}}")
     body = (f'<rect width="{W}" height="{H}" fill="url(#glow)"/>{ic}{hdr}'
             f'<g clip-path="url(#line)">{rise(cls_g, INK, .25, .06)}{rise(yr_g, "url(#foil)", .55, .07)}</g>'
             f'<rect x="{x0+w1}" y="{base-120}" width="{w2+60}" height="130" fill="url(#sheen)" clip-path="url(#yr)" class="fade" style="animation-delay:1.6s"/>'
