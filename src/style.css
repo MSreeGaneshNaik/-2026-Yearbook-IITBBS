@@ -381,3 +381,6 @@ dialog.profile > .p-header { display: none; }
   dialog.profile > .p-header { display: flex; position: fixed; top: 12px; left: var(--pad); right: var(--pad); }
 }
 @media (max-width: 760px) { .hero-actions { display: none; } }
+
+/* dark mode: the navy emblem sits on a small light squircle badge so it reads on graphite (matches the design canvas) */
+:root[data-theme="dark"] .mark .logo { background: #f4f3f0; border-radius: 12px; padding: 3px; box-sizing: content-box; }
