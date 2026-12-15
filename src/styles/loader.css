@@ -1,0 +1,22 @@
+/* Loading screen (src/loader.ts). The overlay is in index.html so it paints with the first frame. */
+html.ld-on{overflow:hidden}
+/* hero reveals (.rv, reveal.ts) wait behind the loader and play as it fades, instead of finishing unseen */
+html.ld-on .rv.in{opacity:0;transform:translate3d(0,22px,0)}
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:clamp(16px,3vh,26px);
+  background:radial-gradient(120% 80% at 50% 42%,var(--bg1),var(--bg2));will-change:opacity;
+  animation:ld-safety .6s ease 9s forwards} /* no-JS / script error: get out of the way */
+.loader.js{animation:none}
+@keyframes ld-safety{to{opacity:0;visibility:hidden}}
+.ld-float{width:clamp(150px,26vmin,280px);will-change:transform}
+.ld-emb{position:relative;width:100%;aspect-ratio:2580/2385}
+.ld-ly{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;will-change:transform,opacity}
+.ld-halo{position:absolute;inset:-18%;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(closest-side,rgb(201 173 124 / .42),rgb(201 173 124 / 0))}
+/* the torch rises from a line inside the ring's hollow (y = 1610 of 2385); 20% headroom above for the tip */
+.ld-clip{position:absolute;left:0;right:0;top:-20%;height:87.5%;overflow:hidden}
+.ld-clip .ld-ly{top:22.86%;height:114.29%}
+.ld-cap{display:grid;justify-items:center;gap:10px;opacity:0}
+.ld-cap span{font:600 14px/1 var(--sans);letter-spacing:.01em;color:var(--ink)}
+.ld-bar{width:104px;height:3px;border-radius:3px;background:rgb(23 23 26 / .09);overflow:hidden}
+.ld-bar i{display:block;height:100%;border-radius:3px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){.ld-cap{opacity:1}}
