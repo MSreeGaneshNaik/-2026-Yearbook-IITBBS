@@ -6,7 +6,7 @@ import { QUESTIONS, SHORT, type AnswerKey, type Student } from "./types";
 import { kindsFor, objectIcon } from "./objects";
 import { loadStudio } from "./physics";
 
-const ORDER: AnswerKey[] = ["life_lesson", "precious_memory", "will_miss", "best_about_batch", "funny_moment", "personality_change", "confession", "partners_in_crime"];
+const ORDER: AnswerKey[] = ["life_lesson", "precious_memory", "will_miss", "best_about_batch", "funny_moment", "confession", "partners_in_crime"]; // "How I changed" is not shown (Boss)
 let dlg: HTMLDialogElement | null = null;
 let lastFocus: Element | null = null;
 let reading = false;
