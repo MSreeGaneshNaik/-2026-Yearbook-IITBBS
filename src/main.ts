@@ -68,13 +68,13 @@ function header() {
   const searchBtn = h("a", { class: "search-btn", href: "#search", "aria-label": "Search the yearbook" }, "Search", h("kbd", {}, "/"));
   return h("header", { class: "bar" },
     h("a", { class: "mark", href: "#top", "aria-label": "IIT Bhubaneswar yearbook, home" }, wheelMark(30), h("b", {}, "IIT BBS"), h("span", {}, "’26")),
-    h("nav", {}, h("a", { href: "#students" }, "Students"), h("a", { href: "#gallery" }, "Pages"), h("a", { href: "#add" }, "Add your page")),
+    h("nav", {}, h("a", { href: "#students" }, "Students"), h("a", { href: "#add" }, "Add your page")),
     h("div", { class: "bar-end" }, searchBtn, themeBtn),
   );
 }
 
 // ---------- tab bar: an iOS-style floating glass dock, phones only ----------
-const TABS = [["home", "#top", "Home"], ["people", "#students", "Students"], ["search", "#search", "Search"], ["pages", "#gallery", "Pages"], ["add", "#add", "Add"]] as const;
+const TABS = [["home", "#top", "Home"], ["people", "#students", "Students"], ["search", "#search", "Search"], ["add", "#add", "Add"]] as const;
 function tabbar() {
   const nav = h("nav", { class: "tabbar", "aria-label": "Sections" });
   for (const [ic, href, label] of TABS) nav.append(h("a", { href, "data-tab": href }, icon(ic), h("span", {}, label)));
@@ -205,27 +205,6 @@ function studentsSection() {
   return sec;
 }
 
-// ---------- the printed pages, as a strip you can flip through ----------
-function gallery() {
-  const strip = h("div", { class: "strip-scroll", tabindex: "0", "aria-label": "Printed yearbook pages" });
-  const byPage = new Map(students.filter((s) => s.page).map((s) => [s.page!, s]));
-  for (let p = 1; p <= 200; p++) {
-    const s = byPage.get(p);
-    const n = String(p).padStart(3, "0");
-    strip.append(h("a", { class: "pg", href: s ? `#s-${s.id}` : "#top", "aria-label": s ? `Page ${p}, ${s.name}` : `Page ${p}` },
-      h("img", { src: asset(`thumbs/${n}.webp`), alt: "", loading: "lazy", decoding: "async", width: "360", height: "462" }),
-      h("span", {}, s ? s.name : "Cover")));
-  }
-  const step = (d: number) => strip.scrollBy({ left: d * strip.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  strip.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
-  return h("section", { class: "gallery", id: "gallery" },
-    h("div", { class: "gallery-head" }, h("h2", {}, "All 200 printed pages"),
-      h("div", { class: "pager" },
-        Object.assign(h("button", { type: "button", class: "chip", "aria-label": "Previous pages" }, "Back"), { onclick: () => step(-1) }),
-        Object.assign(h("button", { type: "button", class: "chip", "aria-label": "Next pages" }, "Next"), { onclick: () => step(1) }))),
-    strip);
-}
-
 // ---------- add your page ----------
 function addSection() {
   const wall = h("div", { class: "wall", "aria-hidden": "true" });
@@ -278,7 +257,7 @@ async function boot() {
 
   const app = $("#app");
   const { sec, canvas } = hero();
-  const main = h("main", { class: "sheet-main" }, sec, directory(), studentsSection(), gallery(), addSection());
+  const main = h("main", { class: "sheet-main" }, sec, directory(), studentsSection(), addSection());
   app.replaceChildren(header(), main, footer(), tabbar());
   for (const el of document.querySelectorAll("main > section:not(.hero) h2, .group, .card, .sheet .note")) el.classList.add("reveal");
 

@@ -63,7 +63,6 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   const quote = firstSentence(s.answers.confession || "");
   const photoSrc = asset(s.photo);
   const photo = s.photo ? h("img", { class: "p-img", src: photoSrc, alt: s.name, decoding: "async", width: "408", height: "540" }) : h("div", { class: "p-img nophoto" }, s.name[0] ?? "");
-  const printed = s.pageImage ? h("img", { class: "printed", src: asset(s.pageImage), alt: `Printed page ${s.page}: ${s.name}`, loading: "lazy", decoding: "async", width: "1080", height: "1387" }) : null;
 
   // cover state
   const top = h("div", { class: "p-top" },
@@ -87,44 +86,30 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
       body.append(h("section", { class: "p-card wide" }, h("h3", { class: "cap" }, SHORT[k]), h("div", { class: "chips-row" }, ...names.map((n) => h("span", { class: "tag" }, n)))));
     } else grid.append(h("section", { class: `p-card${k === "confession" ? " gold" : ""}${v.length > 90 ? " span2" : ""}` }, h("h3", { class: "cap", tabindex: lead ? undefined : "-1", title: QUESTIONS[k] }, SHORT[k]), h("p", {}, v)));
   }
-  // desktop-only tiles: the stream's studio object and the printed page
+  // desktop-only tile: the stream's studio object
   const kind = kindsFor(s.branch)[0];
   const objImg = h("img", { class: `obj obj-${kind}`, src: objectIcon(kind, 192), alt: "", width: "120", height: "120" }) as HTMLImageElement;
   grid.append(h("div", { class: "p-card obj-tile desk-only", "aria-hidden": "true" }, objImg, h("p", { class: "cap" }, `the ${kind}`)));
   if (desk.matches) void loadStudio().then((st) => { const c = st?.render(kind, 192); if (c) objImg.src = c.toDataURL("image/png"); });
   body.insertBefore(grid, body.children[1] ?? null);
   for (const t of s.testimonials ?? []) body.append(h("section", { class: "p-card wide" }, h("h3", { class: "cap" }, `From ${t.from}`), h("p", {}, t.text)));
-  if (!Object.keys(s.answers).length) body.append(h("section", { class: "p-card wide" }, h("p", {}, "This page speaks in pictures. Open the printed page to see it as designed.")));
-  if (s.source === "print") body.append(h("p", { class: "fine" }, "Words read from the printed page by machine; the printed page is the original."));
+  if (!Object.keys(s.answers).length) body.append(h("section", { class: "p-card wide" }, h("p", {}, "No answers on this page yet.")));
   body.inert = !reading && !desk.matches;
-
-  const printBtn = printed ? h("button", { type: "button", class: "chip dark", "aria-pressed": "false" }, "Printed page") : null;
-  printBtn?.addEventListener("click", () => {
-    const on = dlg!.classList.toggle("print");
-    printBtn.setAttribute("aria-pressed", String(on)); printBtn.textContent = on ? "Portrait" : "Printed page";
-  });
-  if (printed && printBtn && s.pageImage) {
-    const tile = h("button", { type: "button", class: "p-card page-tile desk-only", "aria-label": "Show the printed page" },
-      h("img", { src: asset(s.thumb ?? s.pageImage), alt: "", loading: "lazy", decoding: "async" }), h("span", {}, "The printed page"));
-    tile.addEventListener("click", () => printBtn.click());
-    grid.append(tile);
-  }
 
   const close = h("a", { class: "round close", href: "#students", "aria-label": "Close" }, "×");
   const back = h("button", { type: "button", class: "round back", "aria-label": "Back to the cover" }, "↑");
   back.addEventListener("click", () => setReading(false));
 
   dlg.setAttribute("aria-labelledby", "p-name");
-  dlg.classList.remove("print");
   const deskBar = ui.header?.(); deskBar?.classList.add("p-header");
   dlg.replaceChildren(
     ...(deskBar ? [deskBar] : []),
     top,
-    h("div", { class: "p-photo" }, photo, h("div", { class: "p-mist" }), coverTitle, badge, readTitle, printed),
+    h("div", { class: "p-photo" }, photo, h("div", { class: "p-mist" }), coverTitle, badge, readTitle),
     body,
     h("div", { class: "p-nav" },
       h("a", { class: "round prev", href: `#s-${prev.id}`, "aria-label": `Previous: ${prev.name}` }, "←"),
-      h("div", { class: "p-mid" }, read, printBtn),
+      h("div", { class: "p-mid" }, read),
       h("a", { class: "round next", href: `#s-${next.id}`, "aria-label": `Next: ${next.name}` }, "→")),
     close, back,
   );

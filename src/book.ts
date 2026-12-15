@@ -31,7 +31,6 @@ export function mountBook(host: HTMLElement, cover: string) {
     h("ul", { class: "toc" },
       h("li", {}, h("a", { href: "#students" }, "Every student, by program and branch")),
       h("li", {}, h("a", { href: "#search" }, "Search anyone, any answer")),
-      h("li", {}, h("a", { href: "#gallery" }, "Flip the printed pages")),
       h("li", {}, h("a", { href: "#add" }, "Add or fix your page")),
     ),
   );
