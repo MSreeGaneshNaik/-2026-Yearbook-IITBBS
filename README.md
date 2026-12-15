@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="https://msreeganeshnaik.github.io/-2026-Yearbook-IITBBS/"><b>Open the yearbook&nbsp;→</b></a>
+  <a href="https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/"><b>Open the yearbook&nbsp;→</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#add-your-page">Add your page</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#for-the-owner">For the owner</a>
 </p>
@@ -96,7 +96,7 @@ To publish a new version after changing anything:
 Then lock the repository down, once:
 
 ```bash
-OWNER=MSreeGaneshNaik REPO=-2026-Yearbook-IITBBS ./scripts/lockdown.sh
+OWNER=MSreeGaneshNaik REPO=2026-Yearbook-IITBBS ./scripts/lockdown.sh
 ```
 This removes collaborators, allows only GitHub's own actions, makes the workflow token read-only, blocks force-pushes and deletion of `main`, and turns on secret scanning. Turn on two-factor sign-in for your account as well.
 

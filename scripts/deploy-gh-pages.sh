@@ -14,4 +14,4 @@ git init -q -b gh-pages
 git add -A
 git commit -qm "Deploy site build from main@$rev"
 git push -f "$remote" gh-pages
-echo "Pushed. Live in about a minute at https://msreeganeshnaik.github.io/-2026-Yearbook-IITBBS/"
+echo "Pushed. Live in about a minute at https://msreeganeshnaik.github.io/2026-Yearbook-IITBBS/"

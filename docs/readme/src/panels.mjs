@@ -30,7 +30,7 @@ body{font-family:M,system-ui,sans-serif;background:${p.bg};color:${p.ink};-webki
 .phone img{display:block;width:100%;border-radius:44px}
 </style></head><body>${body}</body></html>`;
 };
-const browser = (src, css, url = "msreeganeshnaik.github.io/-2026-Yearbook-IITBBS") =>
+const browser = (src, css, url = "msreeganeshnaik.github.io/2026-Yearbook-IITBBS") =>
   `<div class="frame" style="${css}"><div class="bar"><i></i><i></i><i></i><span>${url}</span></div><img src="${src}"></div>`;
 const phone = (src, css) => `<div class="phone" style="${css}"><img src="${src}"></div>`;
 

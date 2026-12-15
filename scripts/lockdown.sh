@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Locks the repository so only its owner can change the site.
-# Usage: OWNER=MSreeGaneshNaik REPO=-2026-Yearbook-IITBBS ./scripts/lockdown.sh
+# Usage: OWNER=MSreeGaneshNaik REPO=2026-Yearbook-IITBBS ./scripts/lockdown.sh
 set -euo pipefail
 : "${OWNER:?set OWNER}" "${REPO:?set REPO}"
 R="repos/$OWNER/$REPO"
