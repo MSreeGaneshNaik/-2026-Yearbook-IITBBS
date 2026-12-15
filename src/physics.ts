@@ -56,11 +56,11 @@ export class Pile {
     this.dark = dark;
     this.applyGravity();
     // Night is low gravity: everything lifts off at once, without spinning.
-    if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 260 : 140);
+    if (this.wasm) this.wasm.blast(this.w / 2, dark ? this.h + 40 : -40, this.w, dark ? 120 : 70);
     this.kick();
   }
 
-  private applyGravity() { this.wasm?.gravity(0, this.dark ? -120 : 1700); }
+  private applyGravity() { this.wasm?.gravity(0, this.dark ? -45 : 520); }
 
   private measure() {
     const r = this.canvas.getBoundingClientRect();
@@ -118,7 +118,7 @@ export class Pile {
     const sprite = await q.sprite();
     const x = q.r + Math.random() * Math.max(1, this.w - q.r * 2);
     const y = this.dark ? this.h - q.r : q.r;
-    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 90, this.dark ? -60 : 200, 0);
+    const id = this.wasm.add(x, y, q.r, (Math.random() - 0.5) * 40, this.dark ? -30 : 60, 0);
     if (id >= 0) this.sprites[id] = sprite;
   }
 
@@ -175,7 +175,7 @@ export class Pile {
       const id = this.wasm.pick(p.x, p.y);
       this.down = { ...p, t: performance.now(), id };
       if (id >= 0) { c.setPointerCapture(e.pointerId); this.wasm.grab(id, p.x, p.y); c.classList.add("grabbing"); }
-      else this.wasm.blast(p.x, p.y, 220, 900);
+      else this.wasm.blast(p.x, p.y, 220, 350);
       this.kick();
     });
     c.addEventListener("pointermove", (e) => {
