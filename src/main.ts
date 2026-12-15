@@ -1,6 +1,6 @@
 import "@fontsource-variable/manrope";
 import "./style.css";
-import { wheelMark, icon } from "./mark";
+import { logoMark, icon } from "./mark";
 import { ui, h, $, asset } from "./dom";
 import { CONFIG } from "./config";
 import { loadLive } from "./live";
@@ -67,7 +67,7 @@ function header() {
   themeBtn.addEventListener("click", toggleTheme);
   const searchBtn = h("a", { class: "search-btn", href: "#search", "aria-label": "Search the yearbook" }, "Search", h("kbd", {}, "/"));
   return h("header", { class: "bar" },
-    h("a", { class: "mark", href: "#top", "aria-label": "IIT Bhubaneswar yearbook, home" }, wheelMark(30), h("b", {}, "IIT BBS"), h("span", {}, "’26")),
+    h("a", { class: "mark", href: "#top", "aria-label": "IIT Bhubaneswar yearbook, home" }, logoMark(34), h("b", {}, "IIT BBS"), h("span", {}, "’26")),
     h("nav", {}, h("a", { href: "#students" }, "Students"), h("a", { href: "#add" }, "Add your page")),
     h("div", { class: "bar-end" }, searchBtn, themeBtn),
   );

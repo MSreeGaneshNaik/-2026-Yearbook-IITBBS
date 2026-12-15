@@ -10,6 +10,15 @@ const ORDER: AnswerKey[] = ["life_lesson", "precious_memory", "will_miss", "best
 let dlg: HTMLDialogElement | null = null;
 let lastFocus: Element | null = null;
 let reading = false;
+let returnY = 0; // where the page was when the profile opened
+
+/** Close the profile and stay exactly where the page was: drop the hash without letting the browser jump to an anchor. */
+function leave() {
+  const y = returnY;
+  history.pushState(null, "", location.pathname + location.search);
+  dispatchEvent(new HashChangeEvent("hashchange"));
+  scrollTo({ top: y, behavior: "instant" });
+}
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk = matchMedia("(min-width: 960px)");
 desk.addEventListener("change", () => { const b = dlg?.querySelector<HTMLElement>(".p-body"); if (b) b.inert = !desk.matches && !reading; });
@@ -23,7 +32,7 @@ export function closeProfile() {
   if (!dlg?.open) return;
   dlg.classList.remove("on");
   const d = dlg;
-  setTimeout(() => { d.close(); (lastFocus as HTMLElement | null)?.focus?.(); }, reduced() ? 0 : 240);
+  setTimeout(() => { d.close(); (lastFocus as HTMLElement | null)?.focus?.({ preventScroll: true }); }, reduced() ? 0 : 240);
 }
 
 function setReading(on: boolean) {
@@ -43,8 +52,8 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   if (!dlg) {
     dlg = h("dialog", { class: "profile", "aria-label": "Student page" }) as HTMLDialogElement;
     document.body.append(dlg);
-    dlg.addEventListener("cancel", (e) => { e.preventDefault(); if (reading) setReading(false); else location.hash = "#students"; });
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) location.hash = "#students"; });
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); if (reading) setReading(false); else leave(); });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) leave(); });
     dlg.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") dlg!.querySelector<HTMLAnchorElement>("a.next")?.click();
       if (e.key === "ArrowLeft") dlg!.querySelector<HTMLAnchorElement>("a.prev")?.click();
@@ -97,6 +106,7 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   body.inert = !reading && !desk.matches;
 
   const close = h("a", { class: "round close", href: "#students", "aria-label": "Close" }, "×");
+  close.addEventListener("click", (e) => { e.preventDefault(); leave(); });
   const back = h("button", { type: "button", class: "round back", "aria-label": "Back to the cover" }, "↑");
   back.addEventListener("click", () => setReading(false));
 
@@ -116,6 +126,7 @@ export function openProfile(s: Student, all: Student[], _dark: boolean) {
   dlg.classList.toggle("reading", reading);
   if (!dlg.open) {
     lastFocus = document.activeElement;
+    returnY = scrollY;
     dlg.showModal();
     requestAnimationFrame(() => dlg!.classList.add("on"));
   }

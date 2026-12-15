@@ -1,7 +1,7 @@
 // The landing piece: a 3D yearbook in CSS 3D, driven by springs.
 // Click or Enter opens the cover to the introduction and the rules; again turns to the contents.
 import { Spring, animate } from "./spring";
-import { wheelMark } from "./mark";
+import { logoMark } from "./mark";
 import { h } from "./dom";
 
 export function mountBook(host: HTMLElement, cover: string) {
@@ -37,7 +37,7 @@ export function mountBook(host: HTMLElement, cover: string) {
   const last = face("page front end",
     h("p", { class: "folio" }, "Class of 2026"),
     h("h2", {}, "Turn the page"),
-    h("a", { class: "seal-btn", href: "#students" }, wheelMark(40, true), h("span", {}, h("b", {}, "Enter the yearbook"), h("small", {}, "IIT Bhubaneswar · Class of 2026"))),
+    h("a", { class: "seal-btn", href: "#students" }, logoMark(44), h("span", {}, h("b", {}, "Enter the yearbook"), h("small", {}, "IIT Bhubaneswar · Class of 2026"))),
   );
 
   const coverImg = h("img", { src: cover, alt: "", width: "1557", height: "1999", decoding: "async", fetchpriority: "high" });

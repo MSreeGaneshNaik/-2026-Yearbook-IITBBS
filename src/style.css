@@ -339,9 +339,7 @@ html[data-framed] body { display: none !important; }
 .mark { display: inline-flex; align-items: center; gap: 10px; --mark-cut: var(--surface); color: var(--ink); }
 .mark b { font-weight: 700; letter-spacing: .08em; font-size: .95rem; }
 .mark span { font-weight: 300; margin-left: -4px; }
-.wheel { flex: none; display: block; }
-.wheel.spin { animation: wheel-spin 14s linear infinite; }
-@keyframes wheel-spin { to { transform: rotate(360deg); } }
+.logo { flex: none; display: block; }
 
 .tabbar { display: none; }
 @media (max-width: 760px) {
@@ -363,16 +361,15 @@ html[data-framed] body { display: none !important; }
 .seal-btn { display: inline-flex; align-items: center; gap: .8em; align-self: flex-start; margin-top: auto; padding: .55em 1.3em .55em .55em; border-radius: 999px;
   background: #1d1d1b; color: #f4f3f0; text-decoration: none; --mark-cut: #1d1d1b; box-shadow: 0 10px 24px rgba(0,0,0,.18), inset 0 0 0 1px rgba(201,185,154,.4);
   transition: transform .2s var(--ease); }
-.seal-btn .wheel { color: #c9b99a; width: 2.6em; height: 2.6em; }
+.seal-btn .logo { width: auto; height: 2.6em; }
 .seal-btn span { display: grid; line-height: 1.2; }
 .seal-btn b { font-size: .95em; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
 .seal-btn small { font-size: .7em; color: #c9b99a; letter-spacing: .04em; }
 .seal-btn:hover { transform: translateY(-2px); }
-@media (prefers-reduced-motion: reduce) { .wheel.spin { animation: none; } }
 
-/* the book's pages: paper with the wheel as a watermark, a champagne rule frame and a fine dot grid */
+/* the book's pages: paper with the IIT BBS emblem as a faint watermark, a champagne rule frame and a fine dot grid */
 .page { background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%238a7550' stroke-opacity='.16' stroke-width='1.4'%3E%3Ccircle cx='100' cy='100' r='92'/%3E%3Ccircle cx='100' cy='100' r='84'/%3E%3Ccircle cx='100' cy='100' r='78'/%3E%3Ccircle cx='100' cy='100' r='22'/%3E%3Ccircle cx='100' cy='100' r='12'/%3E%3Cline x1='122.0' y1='100.0' x2='178.0' y2='100.0'/%3E%3Cline x1='120.3' y1='108.4' x2='172.1' y2='129.8'/%3E%3Cline x1='115.6' y1='115.6' x2='155.2' y2='155.2'/%3E%3Cline x1='108.4' y1='120.3' x2='129.8' y2='172.1'/%3E%3Cline x1='100.0' y1='122.0' x2='100.0' y2='178.0'/%3E%3Cline x1='91.6' y1='120.3' x2='70.2' y2='172.1'/%3E%3Cline x1='84.4' y1='115.6' x2='44.8' y2='155.2'/%3E%3Cline x1='79.7' y1='108.4' x2='27.9' y2='129.8'/%3E%3Cline x1='78.0' y1='100.0' x2='22.0' y2='100.0'/%3E%3Cline x1='79.7' y1='91.6' x2='27.9' y2='70.2'/%3E%3Cline x1='84.4' y1='84.4' x2='44.8' y2='44.8'/%3E%3Cline x1='91.6' y1='79.7' x2='70.2' y2='27.9'/%3E%3Cline x1='100.0' y1='78.0' x2='100.0' y2='22.0'/%3E%3Cline x1='108.4' y1='79.7' x2='129.8' y2='27.9'/%3E%3Cline x1='115.6' y1='84.4' x2='155.2' y2='44.8'/%3E%3Cline x1='120.3' y1='91.6' x2='172.1' y2='70.2'/%3E%3Cg fill='%238a7550' fill-opacity='.16' stroke='none'%3E%3Ccircle cx='168.7' cy='113.7' r='2.4'/%3E%3Ccircle cx='158.2' cy='138.9' r='2.4'/%3E%3Ccircle cx='138.9' cy='158.2' r='2.4'/%3E%3Ccircle cx='113.7' cy='168.7' r='2.4'/%3E%3Ccircle cx='86.3' cy='168.7' r='2.4'/%3E%3Ccircle cx='61.1' cy='158.2' r='2.4'/%3E%3Ccircle cx='41.8' cy='138.9' r='2.4'/%3E%3Ccircle cx='31.3' cy='113.7' r='2.4'/%3E%3Ccircle cx='31.3' cy='86.3' r='2.4'/%3E%3Ccircle cx='41.8' cy='61.1' r='2.4'/%3E%3Ccircle cx='61.1' cy='41.8' r='2.4'/%3E%3Ccircle cx='86.3' cy='31.3' r='2.4'/%3E%3Ccircle cx='113.7' cy='31.3' r='2.4'/%3E%3Ccircle cx='138.9' cy='41.8' r='2.4'/%3E%3Ccircle cx='158.2' cy='61.1' r='2.4'/%3E%3Ccircle cx='168.7' cy='86.3' r='2.4'/%3E%3C/g%3E%3C/svg%3E") no-repeat right -28% bottom -18% / 78% auto,
+    url("/iitbbs-watermark.svg") right -24% bottom -16% / 74% 70% no-repeat,
     radial-gradient(circle, rgba(138,117,80,.14) .6px, transparent .8px) 0 0 / 14px 14px,
     linear-gradient(180deg, #faf7f0, #f2ece0);
   box-shadow: inset 0 0 0 calc(var(--bw) * .018) #faf7f0, inset 0 0 0 calc(var(--bw) * .021) rgba(138,117,80,.35); }
