@@ -2,11 +2,11 @@
 // Cover (design H): a misty full-bleed portrait with the name in light caps and one pill, "Read the page".
 // Reading (design J): the card morphs, graphite and champagne, photo up top, answers rising underneath.
 import { h, asset, ui } from "./dom";
-import { QUESTIONS, SHORT, type AnswerKey, type Student } from "./types";
+import { QUESTIONS, SHORT, VISIBLE_ANSWERS, type Student } from "./core";
 import { kindsFor, objectIcon } from "./objects";
 import { loadStudio } from "./physics";
 
-const ORDER: AnswerKey[] = ["life_lesson", "precious_memory", "will_miss", "best_about_batch", "funny_moment", "confession", "partners_in_crime"]; // "How I changed" is not shown (Boss)
+const ORDER = VISIBLE_ANSWERS; // "How I changed" is not shown (Boss)
 let dlg: HTMLDialogElement | null = null;
 let lastFocus: Element | null = null;
 let reading = false;

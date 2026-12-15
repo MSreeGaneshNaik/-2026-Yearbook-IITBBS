@@ -3,26 +3,19 @@ import "./style.css";
 import { logoMark, icon } from "./mark";
 import { ui, h, $, asset } from "./dom";
 import { CONFIG } from "./config";
-import { loadLive } from "./live";
 import { mountBook } from "./book";
 import { Pile } from "./physics";
 import { createSearch } from "./search";
 import { openProfile, closeProfile } from "./profile";
-import { PROGRAM_ORDER, type Student } from "./types";
+import { browserTheme, createYearbook, programRank, safeFormUrl, type Student } from "./core";
 import { kindsFor, objectIcon } from "./objects";
 
 const BASE = import.meta.env.BASE_URL;
 
 // ---------- theme: black and white, with a circular reveal from the switch ----------
 const root = document.documentElement;
-const stored = (() => { try { return localStorage.getItem("yb-theme"); } catch { return null; } })();
-const setTheme = (t: "light" | "dark") => {
-  root.dataset.theme = t;
-  try { localStorage.setItem("yb-theme", t); } catch { /* private mode */ }
-  $("meta[name=theme-color]")?.setAttribute("content", t === "dark" ? "#0b0b0b" : "#f4f1ea");
-};
-setTheme((stored as "light" | "dark") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-const isDark = () => root.dataset.theme === "dark";
+const theme = browserTheme({ light: "#e7e5e1", dark: "#0b0b0b" });
+const isDark = () => theme.get() === "dark";
 
 let pile: Pile | null = null;
 function toggleTheme(e: MouseEvent) {
@@ -30,36 +23,17 @@ function toggleTheme(e: MouseEvent) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
   root.style.setProperty("--vt-x", `${e.clientX}px`);
   root.style.setProperty("--vt-y", `${e.clientY}px`);
-  if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTheme(next); pile?.setDark(next === "dark"); return; }
-  doc.startViewTransition(() => { setTheme(next); pile?.setDark(next === "dark"); });
+  if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { theme.set(next); return; }
+  doc.startViewTransition(() => theme.set(next));
 }
 
-// ---------- data ----------
+// ---------- data: everything comes from the core store (src/core) ----------
+const yb = createYearbook({
+  snapshotUrl: BASE + "data/students.json",
+  studentsCsv: CONFIG.studentsCsv, testimonialsCsv: CONFIG.testimonialsCsv, refreshMs: CONFIG.refreshMs,
+});
 let students: Student[] = [];
-const byId = new Map<string, Student>();
-const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-export const progRank = (p: string) => { const i = PROGRAM_ORDER.indexOf(p); return i < 0 ? 99 : i; };
-const sortAll = (a: Student, b: Student) =>
-  progRank(a.program) - progRank(b.program) || a.branch.localeCompare(b.branch) || a.name.localeCompare(b.name);
-
-let printed: Student[] = [];
-/** Rebuilds the list from the printed pages plus the current sheet, so a row Boss un-approves disappears on the next refresh.
- *  A live entry updates a printed page only when exactly one printed student has that name in that branch (two "Sanjeet Kumar"s exist). */
-function merge(live: Student[]) {
-  const next = printed.map((s) => ({ ...s }));
-  const key = (s: Student) => `${norm(s.name)}|${s.branch}`;
-  const count = new Map<string, number>();
-  for (const s of next) count.set(key(s), (count.get(key(s)) ?? 0) + 1);
-  const byKey = new Map(next.map((s) => [key(s), s]));
-  for (const l of live) {
-    const p = count.get(key(l)) === 1 ? byKey.get(key(l)) : undefined;
-    if (p) Object.assign(p, { answers: { ...p.answers, ...l.answers }, nickname: l.nickname || p.nickname, photo: l.photo || p.photo, testimonials: l.testimonials, updated: true });
-    else next.push(l);
-  }
-  students = next.sort(sortAll);
-  byId.clear();
-  for (const s of students) byId.set(s.id, s);
-}
+const progRank = programRank;
 
 // ---------- header ----------
 function header() {
@@ -113,8 +87,8 @@ function directory() {
   const sheet = h("div", { class: "sheet" }, h("h2", {}, "Who is in the book"), h("p", { class: "note" }, "Grouped by program, then branch. Pick one to see their pages."));
   for (const p of [...groups.keys()].sort((a, b) => progRank(a) - progRank(b))) {
     const list = h("ul", {});
-    for (const [b, n] of [...groups.get(p)!].sort((x, y) => y[1] - x[1])) {
-      const a = h("a", { href: "#students", "data-program": p, "data-branch": b }, h("span", { class: "bn" }, h("img", { class: `obj obj-${kindsFor(b)[0]}`, src: objectIcon(kindsFor(b)[0], 64), alt: "", width: "36", height: "36" }), b), h("span", { class: "num" }, String(n)));
+    for (const [b] of [...groups.get(p)!].sort((x, y) => y[1] - x[1])) {
+      const a = h("a", { href: "#students", "data-program": p, "data-branch": b }, h("span", { class: "bn" }, h("img", { class: `obj obj-${kindsFor(b)[0]}`, src: objectIcon(kindsFor(b)[0], 64), alt: "", width: "36", height: "36" }), b), );
       list.append(h("li", {}, a));
     }
     sheet.append(h("div", { class: "group" }, h("h3", {}, p), list));
@@ -209,8 +183,9 @@ function studentsSection() {
 function addSection() {
   const wall = h("div", { class: "wall", "aria-hidden": "true" });
   for (const s of students.slice().sort(() => Math.random() - 0.5).slice(0, 48)) if (s.photo) wall.append(h("img", { src: asset(s.photo), alt: "", loading: "lazy", decoding: "async", width: "408", height: "540" }));
-  const form = CONFIG.formUrl
-    ? h("a", { class: "btn", href: CONFIG.formUrl, rel: "noopener noreferrer", target: "_blank" }, "Fill in your page")
+  const formUrl = safeFormUrl(CONFIG.formUrl);
+  const form = formUrl
+    ? h("a", { class: "btn", href: formUrl, rel: "noopener noreferrer", target: "_blank" }, "Fill in your page")
     : h("span", { class: "btn off", "aria-disabled": "true" }, "Form opens soon");
   return h("section", { class: "add", id: "add" }, wall,
     h("div", { class: "card" },
@@ -241,7 +216,7 @@ function reveal() {
 function route() {
   markTab();
   const id = location.hash.slice(1);
-  if (id.startsWith("s-")) { const s = byId.get(id.slice(2)); if (s) return openProfile(s, students, isDark()); }
+  if (id.startsWith("s-")) { const s = yb.byId(id.slice(2)); if (s) return openProfile(s, students, isDark()); }
   closeProfile();
   if (id === "search") return search.open();
   search.close();
@@ -249,20 +224,15 @@ function route() {
 let search: ReturnType<typeof createSearch>;
 
 async function boot() {
-  const res = await fetch(BASE + "data/students.json");
-  if (!res.ok) throw new Error(`students.json ${res.status}`);
-  printed = (await res.json()) as Student[];
-  students = [...printed].sort(sortAll);
-  for (const s of students) byId.set(s.id, s);
-
+  students = (await yb.load()).students;
   const app = $("#app");
   const { sec, canvas } = hero();
   const main = h("main", { class: "sheet-main" }, sec, directory(), studentsSection(), addSection());
   app.replaceChildren(header(), main, footer(), tabbar());
   for (const el of document.querySelectorAll("main > section:not(.hero) h2, .group, .card, .sheet .note")) el.classList.add("reveal");
 
-  search = createSearch(students, (s) => (location.hash = `#s-${s.id}`));
-  matchIds = (q) => search.ids(q);
+  search = createSearch(yb.get().search, (s) => (location.hash = `#s-${s.id}`));
+  matchIds = (q) => yb.get().search.ids(q);
   buildGrid();
   reveal();
   window.addEventListener("hashchange", route);
@@ -276,17 +246,13 @@ async function boot() {
   const items = students.filter((s) => s.photo && s.source === "print").sort(() => Math.random() - 0.5)
     .map((s) => ({ kind: "face" as const, src: asset(s.photo), id: s.id, label: s.nickname || s.name.split(" ")[0] }));
   pile = new Pile(canvas, items, isDark());
+  theme.subscribe((t) => pile?.setDark(t === "dark"));
   pile.onOpen = (id) => (location.hash = `#s-${id}`);
   setTimeout(() => pile!.start(BASE + "physics.wasm").catch((e) => console.warn("[yearbook] physics off", e)), 120);
 
-  // live entries from the sheet: first load, then refresh while the tab is open
-  const refresh = async () => {
-    try {
-      const live = await loadLive();
-      if (live.length) { merge(live); search.reindex(students); buildGrid(); }
-    } catch (e) { console.warn("[yearbook] live sheet unavailable", e); }
-  };
-  if (CONFIG.studentsCsv) { void refresh(); setInterval(() => { if (!document.hidden) void refresh(); }, Math.max(60_000, CONFIG.refreshMs)); }
+  // live entries: the store re-reads the sheet while the tab is visible and tells us when the list changes
+  yb.subscribe((snap) => { students = snap.students; search.reindex(snap.search); buildGrid(); });
+  yb.autoRefresh(() => !document.hidden);
 }
 
 boot().catch((e) => { console.error(e); $("#app").textContent = "The yearbook could not load. Refresh the page."; });
