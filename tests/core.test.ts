@@ -180,7 +180,7 @@ test("fold: a flat page stays put, a turned page lands face-up on the left, the 
   assert.ok(Math.hypot(far.p.x, far.p.y - ph) <= pw + 1e-6);
 });
 
-test("moments: only real photos can expand; a profile with none shows still placeholders", () => {
+test("moments: only real photos can expand and open; a profile with none shows still placeholders", () => {
   const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
   const book = bookFrom(yb.groups);
   const gal = (has: boolean) => {
@@ -191,6 +191,8 @@ test("moments: only real photos can expand; a profile with none shows still plac
   assert.equal(full.match(/<figure/g)!.length, full.match(/<img/g)!.length, "every shown slot has a photo");
   assert.ok(!full.includes("bare"));
   assert.ok(empty.includes('class="gal bare"') && !empty.includes("tabindex") && !empty.includes("<img"));
+  assert.equal(full.match(/data-zoom/g)!.length, full.match(/<img/g)!.length, "every photo opens full size");
+  assert.ok(!empty.includes("data-zoom"), "placeholders never open");
 });
 
 test("data: no answer carries a printed question glued in by the OCR, and no text carries an email address", () => {

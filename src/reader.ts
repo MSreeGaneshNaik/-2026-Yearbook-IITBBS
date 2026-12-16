@@ -53,6 +53,7 @@ export class Reader {
   private pw = 0; private ph = 0;
   private reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   private returnFocus: HTMLElement | null = null;
+  private lb!: HTMLDialogElement;
   onClose: () => void = () => {};
 
   constructor(private students: Student[], groups: BranchGroup[], private search: SearchIndex) {
@@ -67,12 +68,14 @@ export class Reader {
 <div class="desk"><div class="book"><div class="slot l"></div><div class="slot r"></div>
 <button class="hot hl" type="button" tabindex="-1" aria-hidden="true" data-act="prev"></button><button class="hot hr" type="button" tabindex="-1" aria-hidden="true" data-act="next"></button></div></div>
 <div class="sheet"></div>
-<div class="rnav"><button class="rb rnd" type="button" data-act="prev" aria-label="Previous page">${ARROW("M15 5l-7 7 7 7")}</button><span class="rpos"></span><button class="rb rnd" type="button" data-act="next" aria-label="Next page">${ARROW("M9 5l7 7-7 7")}</button></div>`;
+<div class="rnav"><button class="rb rnd" type="button" data-act="prev" aria-label="Previous page">${ARROW("M15 5l-7 7 7 7")}</button><span class="rpos"></span><button class="rb rnd" type="button" data-act="next" aria-label="Next page">${ARROW("M9 5l7 7-7 7")}</button></div>
+<dialog class="lb" aria-label="Photo"><img alt=""><p></p><button class="rb lbx" type="button" aria-label="Close photo">${ARROW("M6 6l12 12M18 6L6 18")}</button></dialog>`;
     document.body.append(el);
     this.bookEl = el.querySelector(".book")!;
     this.sl = el.querySelector(".slot.l")!;
     this.sr = el.querySelector(".slot.r")!;
     this.sheet = el.querySelector(".sheet")!;
+    this.lb = el.querySelector(".lb")!;
     this.clipEl.append(this.frontEl, this.dropEl, this.backEl);
     this.turnEl.append(this.clipEl);
     this.bookEl.append(this.turnEl);
@@ -358,6 +361,14 @@ export class Reader {
     else document.startViewTransition(swap);
     if (on) try { history.pushState({ yb: 2 }, ""); } catch {} // the back gesture returns to the card
   }
+  /** Opens a photo full size; `z` is the photo or the Moments tile holding it. */
+  private zoom(z: HTMLElement) {
+    const img = z instanceof HTMLImageElement ? z : z.querySelector("img")!;
+    const big = this.lb.querySelector("img")!;
+    big.src = img.currentSrc || img.src; big.alt = img.alt;
+    this.lb.querySelector("p")!.textContent = z.querySelector("span")?.textContent ?? img.alt; // a Moments tile's own label
+    this.lb.showModal();
+  }
   private back() { if (history.state?.yb === 2) history.back(); else this.read(false); }
 
   private bind() {
@@ -365,6 +376,8 @@ export class Reader {
     let swallow = false; // the click that ends a drag must not also press a button on the page
     el.addEventListener("click", (e) => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
     el.addEventListener("click", (e) => {
+      const z = (e.target as HTMLElement).closest<HTMLElement>("[data-zoom]");
+      if (z) { this.zoom(z); return; }
       const t = (e.target as HTMLElement).closest<HTMLElement>("[data-act],[data-go]");
       if (!t) return;
       if (t.dataset.go) { this.go(Number(t.dataset.go)); return; }
@@ -386,14 +399,17 @@ export class Reader {
       const hits = inp.closest(".pg")?.querySelector(".hits");
       if (hits) hits.innerHTML = hitRows(inp.value.trim() ? this.search.find(inp.value).map((h) => h.student) : this.students, this.book.at);
     });
+    this.lb.addEventListener("click", () => this.lb.close()); // a tap anywhere closes it; Esc closes it natively
     addEventListener("keydown", (e) => {
-      if (!this.isOpen || (e.target as HTMLElement).matches?.("input")) return;
+      if (!this.isOpen || this.lb.open || (e.target as HTMLElement).matches?.("input")) return;
+      if ((e.key === "Enter" || e.key === " ") && (e.target as HTMLElement).matches?.("[data-zoom]")) { e.preventDefault(); this.zoom(e.target as HTMLElement); return; }
       if (this.reading) { if (e.key === "Escape") this.back(); return; }
       if (e.key === "ArrowRight") this.step(1);
       else if (e.key === "ArrowLeft") this.step(-1);
       else if (e.key === "Escape") this.close();
     });
     addEventListener("popstate", () => {
+      this.lb.close();
       if (!this.isOpen) return;
       if (this.reading) this.read(false);
       else if (!history.state?.yb) this.close(true);
