@@ -71,9 +71,9 @@ function nets(s: Student) {
   return chips ? `<section class="card rv net"><h3 class="q"><i></i>Find me online</h3><div class="chips">${chips}</div></section>` : "";
 }
 
-/** Moments: only uploaded photos show and expand; with none yet, three still placeholders. */
+/** Moments: only uploaded photos show, expand and open full size; with none yet, three still placeholders. */
 function moments(s: Student) {
-  const pics = MOMENTS.flatMap((m, i) => s.gallery?.[i] ? [`<figure class="ph" tabindex="0"><img src="${esc(s.gallery[i])}" alt="${m} of ${esc(s.name)}" loading="lazy" decoding="async"><span>${m}</span></figure>`] : []);
+  const pics = MOMENTS.flatMap((m, i) => s.gallery?.[i] ? [`<figure class="ph" tabindex="0" role="button" data-zoom aria-label="Open ${m.toLowerCase()} of ${esc(s.name)}"><img src="${esc(s.gallery[i])}" alt="${m} of ${esc(s.name)}" loading="lazy" decoding="async"><span>${m}</span></figure>`] : []);
   return pics.length ? `<div class="gal">${pics.join("")}</div>`
     : `<div class="gal bare">${MOMENTS.map((m) => `<figure class="ph"><span>${m}</span></figure>`).join("")}</div><p class="pnote">Photos coming soon.</p>`;
 }
@@ -115,7 +115,7 @@ ${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><b
     }
     case "port": {
       const { s } = p;
-      return `<div class="pcard">${s.photo ? `<img src="${esc(s.photo)}" alt="Portrait of ${esc(s.name)}" width="408" height="656" decoding="async">` : ""}<div class="cap rv${s.capTop ? " up" : ""}">${named(s)}</div>${READ}</div>${pno}`;
+      return `<div class="pcard">${s.photo ? `<img src="${esc(s.photo)}" alt="Portrait of ${esc(s.name)}" width="408" height="656" decoding="async" tabindex="0" role="button" data-zoom>` : ""}<div class="cap rv${s.capTop ? " up" : ""}">${named(s)}</div>${READ}</div>${pno}`;
     }
     case "ans": {
       const { s } = p, b = branchOf(s.branch), a = s.answers;
@@ -124,7 +124,7 @@ ${[...book.start].map(([g, n]) => { const b = branchOf(g.branch); return `<li><b
       return `<div class="scr" data-more>
 <header class="who">${s.passport ?? s.photo ? `<img src="${esc(s.passport ?? s.photo)}" alt="" width="408" height="656" loading="lazy" decoding="async">` : ""}<div>${who(s)}</div></header>
 <section class="card rv confess"><span class="mark" aria-hidden="true">”</span><h3 class="q"><i></i>Confession</h3><p class="a">${esc(a.confession)}</p></section>
-<section class="card rv meta">${s.passport ? `<img class="pp" src="${esc(s.passport)}" alt="Passport photo of ${esc(s.name)}" width="320" height="400" loading="lazy" decoding="async">` : `<div class="pp">${PERSON}<span>Passport photo</span></div>`}<dl>
+<section class="card rv meta">${s.passport ? `<img class="pp" src="${esc(s.passport)}" alt="Passport photo of ${esc(s.name)}" width="320" height="400" loading="lazy" decoding="async" tabindex="0" role="button" data-zoom>` : `<div class="pp">${PERSON}<span>Passport photo</span></div>`}<dl>
 <div><dt>Branch</dt><dd>${esc(b.name)}</dd></div><div><dt>Program</dt><dd>${esc(s.program)}</dd></div><div><dt>Batch</dt><dd>Class of 2022</dd></div><div><dt>Roll number</dt><dd>${esc(s.roll)}</dd></div><div><dt>Birthday</dt><dd>${esc(s.birthday)}</dd></div></dl></section>
 ${nets(s)}
 ${cards ? `<div class="cards">${cards}</div>` : ""}
