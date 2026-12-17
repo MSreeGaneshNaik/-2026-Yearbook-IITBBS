@@ -29,7 +29,6 @@ const setMenu = (o: boolean) => { burger.setAttribute("aria-expanded", String(o)
 burger.addEventListener("click", () => setMenu(burger.getAttribute("aria-expanded") !== "true"));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); burger.focus(); } });
 
-if (import.meta.env.VITE_RV_PREVIEW) void import("./rvpreview");
 mountSymbols($("syms"));
 reveal();
 mountCrowd($("crowd") as HTMLCanvasElement, WASM);

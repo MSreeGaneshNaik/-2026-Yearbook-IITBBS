@@ -17,11 +17,3 @@ export function reveal(root: ParentNode = document) {
   for (const el of root.querySelectorAll(".rv:not(.in)")) io ? io.observe(el) : el.classList.add("in");
 }
 
-/** Plays a page's reveal again (preview only). */
-export function replay(root: ParentNode) {
-  const els = [...root.querySelectorAll<HTMLElement>(".rv.in")];
-  for (const el of els) { el.classList.remove("in"); el.style.transition = "none"; }
-  void (root as HTMLElement).offsetWidth;
-  for (const el of els) el.style.transition = "";
-  reveal(root);
-}
