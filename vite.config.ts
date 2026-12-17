@@ -30,6 +30,7 @@ function speed(): Plugin {
 
 // Hashed build files: cache-first, kept until a new build replaces them.
 // Everything else (page, data, photos, wasm): network first, cache as the offline/slow-network fallback, so edits show at once.
+// data/ revalidates with the server even when the browser holds a fresh-looking copy (the page's preload can't ask for that).
 const SW = `const BUILD = __BUILD__, HASHED = new Set(__HASHED__), CACHE = "yb-" + BUILD;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
@@ -41,7 +42,9 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(caches.open(CACHE).then((c) => c.match(r).then((hit) => hit || fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }))));
     return;
   }
-  e.respondWith(fetch(r).then((res) => { if (res.ok && res.type === "basic") { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then((hit) => hit || Response.error())));
+  // the book's data always asks the server (a cheap 304 when unchanged): the browser's 10-minute copy hid new profiles
+  const go = rel.startsWith("data/") && r.mode !== "navigate" ? new Request(r, { cache: "no-cache" }) : r;
+  e.respondWith(fetch(go).then((res) => { if (res.ok && res.type === "basic") { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then((hit) => hit || Response.error())));
 });
 `;
 

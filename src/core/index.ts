@@ -6,3 +6,4 @@ export { fromSnapshot } from "./snapshot";
 export { compareStudents, groupByBranch, branchRank, type BranchGroup } from "./order";
 export { createIndex, normText, type SearchIndex, type Hit } from "./search";
 export { buildYearbook, loadYearbook, type Snapshot } from "./store";
+export { profileFromHash, MOVED } from "./link";
