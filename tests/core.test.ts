@@ -63,15 +63,17 @@ test("snapshot: hidden questions, bad ids, outside photo urls and duplicates are
   assert.deepEqual(fromSnapshot({ not: "a list" }), []);
 });
 
-test("snapshot: roll, links and photos keep only well-formed values; email addresses never get in", () => {
+test("snapshot: roll, links and photos keep only well-formed values; only a plain Gmail address gets in", () => {
   const [s] = fromSnapshot([rec({
     roll: "22CS01065", passport: "https://evil.example/x.jpg", gallery: ["faces/009.webp", "javascript:alert(1)"],
-    links: { github: "https://github.com/MSreeGaneshNaik", instagram: "javascript:alert(1)", linkedin: "https://evil.example/in/x", phone: "+919000000000", email: "a@b.c" },
+    links: { github: "https://github.com/MSreeGaneshNaik", instagram: "javascript:alert(1)", linkedin: "https://evil.example/in/x", phone: "+919000000000", email: "a.b_9@gmail.com" },
   })]);
   assert.equal(s.roll, "22CS01065");
   assert.equal(s.passport, undefined);
   assert.deepEqual(s.gallery, ["faces/009.webp", ""]);
-  assert.deepEqual(s.links, { github: "https://github.com/MSreeGaneshNaik", phone: "+919000000000" });
+  assert.deepEqual(s.links, { github: "https://github.com/MSreeGaneshNaik", phone: "+919000000000", email: "a.b_9@gmail.com" });
+  for (const bad of ["a@b.c", "22cs01065@iitbbs.ac.in", "x@gmail.com?cc=evil@x.y", "x@gmail.com\n", "Mixed@gmail.com", ".x@gmail.com", "x\"><b>@gmail.com", "mailto:x@gmail.com"])
+    assert.equal(fromSnapshot([rec({ links: { email: bad } })])[0].links?.email, undefined, bad);
   assert.equal(fromSnapshot([rec({ roll: "22cs01065'><b>" })])[0].roll, undefined);
 });
 
@@ -153,6 +155,13 @@ test("book: a chapter lists B.Tech first, then Dual Degree under its own heading
   const dd = yb.students.find((s) => s.program === "Dual Degree")!;
   assert.equal(yb.search.find("dual degree", 999).length, yb.students.filter((s) => s.program === "Dual Degree").length);
   assert.match(render(book, book.at.get(dd.id)! + 1, yb.students), /Dual Degree · /);
+});
+
+test("pages: a form student's Gmail is a mailto chip in Find me online", () => {
+  const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
+  const book = bookFrom(yb.groups), s = yb.students.find((x) => x.links?.email)!;
+  const html = book.pages.map((_, i) => render(book, i, yb.students)).join("");
+  assert.ok(html.includes(`<a class="nchip" href="mailto:${s.links!.email}">${s.links!.email}</a>`));
 });
 
 test("pages: nothing inside a page reuses a page-type class (a .toc list once stretched the whole Contents page)", () => {
