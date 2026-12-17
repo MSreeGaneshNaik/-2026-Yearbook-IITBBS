@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2RmXfzDvoa5GWzUoQfiKjwncraeiQofdmmEgOZlpFN4='; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>2026 Yearbook</title>
+<script>// A profile link that lost its "#" on the way (a mail app writing it as %23, or someone typing /name): open the profile.
+var p = location.pathname.split("/"), base = "/" + p[1] + "/", rest = p.slice(2).join("/"), id = location.hash.slice(1);
+try { rest = decodeURIComponent(rest); } catch (e) {}
+if (!id) id = rest.replace(/^#/, "").split(/[/#]/).filter(Boolean).pop() || "";
+location.replace(base + (id ? "#" + id : ""));</script>
+</head>
+<body><p><a href="./">Open the 2026 Yearbook</a></p></body>
+</html>
