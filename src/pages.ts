@@ -65,7 +65,7 @@ const NETS: [Net, string][] = [["instagram", "Instagram"], ["linkedin", "LinkedI
 /** "Find me online": one link chip per network; the phone number dials on tap, the Gmail address opens a new mail. */
 function nets(s: Student) {
   const l = s.links ?? {};
-  const logo = (k: Net) => `<span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${NET_ICON[k]}"/></svg></span>`;
+  const logo = (k: Net) => `<span class="logo"><svg viewBox="${NET_ICON[k][0]}" aria-hidden="true">${NET_ICON[k][1]}</svg></span>`;
   const chips = NETS.filter(([k]) => l[k]).map(([k, label]) => `<a class="nchip n-${k}" href="${k === "phone" ? `tel:${esc(l.phone)}` : k === "email" ? `mailto:${esc(l.email)}` : esc(l[k])}"${k === "phone" || k === "email" ? "" : ' target="_blank" rel="noopener noreferrer"'}>${logo(k)}${
     k === "phone" ? esc(l.phone!.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2")) : k === "email" ? esc(l.email) : label}</a>`).join("");
   return chips ? `<section class="card rv net"><h3 class="q"><i></i>Find me online</h3><div class="chips">${chips}</div></section>` : "";
