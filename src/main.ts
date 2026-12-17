@@ -8,7 +8,7 @@ import "@fontsource/caveat-brush/latin-400.css";
 import "./styles/site.css";
 import "./styles/reader.css";
 import "./styles/reveal.css";
-import { loadYearbook } from "./core";
+import { loadYearbook, profileFromHash } from "./core";
 import { mountSymbols } from "./symbols";
 import { Reader, type Where } from "./reader";
 import { reveal } from "./reveal";
@@ -49,9 +49,9 @@ document.addEventListener("click", (e) => {
 });
 
 // a profile's own link (#id, from the reader's Share button) opens the book straight at that profile
-// merged duplicate profiles: an old share link still lands on the profile that was kept
-const MOVED: Record<string, string> = { "tanisha-talari-47": "tanisha-talari" };
-const deep = () => { const h = decodeURIComponent(location.hash.slice(1)), id = MOVED[h] ?? h; if (yb.students.some((s) => s.id === id)) void fonts.then(() => reader.open(id)); };
+// (merged profiles' old links and links mangled on the way, see core/link.ts)
+const ids = new Set(yb.students.map((s) => s.id));
+const deep = () => { const id = profileFromHash(location.hash, (i) => ids.has(i)); if (id) void fonts.then(() => reader.open(id)); };
 deep();
 addEventListener("hashchange", deep);
 

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   clean, fromSnapshot, compareStudents, groupByBranch, createIndex, buildYearbook, loadYearbook,
-  canonicalBranch, programOf, PROGRAMS, type Student,
+  canonicalBranch, programOf, PROGRAMS, profileFromHash, MOVED, type Student,
 } from "../src/core";
 import { bookFrom, branchOf, render } from "../src/pages";
 import { fold, mul } from "../src/flip";
@@ -224,4 +224,41 @@ test("crowd: every classmate in the book has a figure, and every figure is a cla
     assert.ok(p.parts.every((k) => k >= 0 && k < crowd.lib.length), p.id);
   }
   assert.ok(crowd.lib.every((f) => !/<script|on\w+=|href/i.test(f))); // parts are plain paths, nothing that runs
+});
+
+// ---------- profile links (LIVE#<id>): every shared link must open its own profile ----------
+test("links: every student in students.json has a working profile link, with their name, photos and Find me online", () => {
+  const raw = JSON.parse(readFileSync("public/data/students.json", "utf8")) as { id: string; name: string; links?: Record<string, string> }[];
+  const yb = buildYearbook(raw), book = bookFrom(yb.groups), ids = new Set(yb.students.map((s) => s.id));
+  const has = (i: string) => ids.has(i), html = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  assert.equal(new Set(raw.map((r) => r.id)).size, raw.length, "two profiles share an id");
+  for (const r of raw) {
+    assert.ok(ids.has(r.id), `${r.id} is in students.json but never reaches the book`);
+    for (const link of ["#" + r.id, "#" + encodeURIComponent(r.id), r.id.toUpperCase(), `#${r.id}.`, `#${r.id}%20`])
+      assert.equal(profileFromHash(link, has), r.id, `${link} does not open ${r.id}`);
+    const n = book.at.get(r.id);
+    assert.ok(n != null, `${r.id} has no page`);
+    const port = render(book, n, yb.students), ans = render(book, n + 1, yb.students), s = yb.students.find((x) => x.id === r.id)!;
+    assert.equal(book.pages[n].t, "port");
+    assert.ok(port.includes(`<h2 class="name">${html(r.name)}</h2>`), `${r.id}'s page does not show their name`);
+    if (s.photo) assert.ok(port.includes(`src="${s.photo}"`), `${r.id}'s portrait is missing`);
+    if (s.passport) assert.ok(ans.includes(`src="${s.passport}"`), `${r.id}'s passport photo is missing`);
+    for (const [k, v] of Object.entries(r.links ?? {})) {
+      const href = k === "phone" ? `tel:${v}` : k === "email" ? `mailto:${v}` : v;
+      assert.ok(ans.includes(`href="${html(href)}"`), `${r.id}'s ${k} link is missing from Find me online`);
+    }
+  }
+});
+
+test("links: the footer crowd and merged profiles only point at real profiles", () => {
+  const ids = new Set(buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8"))).students.map((s) => s.id));
+  const crowd = JSON.parse(readFileSync("public/data/crowd.json", "utf8")) as { people: { id: string }[] };
+  for (const p of crowd.people) assert.ok(ids.has(p.id), `crowd figure ${p.id} opens nothing`);
+  for (const [from, to] of Object.entries(MOVED)) { assert.ok(ids.has(to), `${from} moved to a missing profile`); assert.equal(profileFromHash("#" + from, (i) => ids.has(i)), to); }
+});
+
+test("links: a broken or foreign hash opens nothing and never throws", () => {
+  const has = (i: string) => i === "mohith-prakash";
+  for (const h of ["", "#", "#%", "#%E0%A4", "#%zz", "#nobody", "#../x", "#<script>", "#mohith"]) assert.equal(profileFromHash(h, has), null, h);
+  for (const h of ["#Mohith%20Prakash", "#MOHITH-PRAKASH", "# mohith-prakash ", "#mohith-prakash)", "#mohith_prakash", "mohith-prakash"]) assert.equal(profileFromHash(h, has), "mohith-prakash", h);
 });
