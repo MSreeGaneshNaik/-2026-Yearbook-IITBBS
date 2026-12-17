@@ -7,6 +7,7 @@ import type { Student, BranchGroup, SearchIndex } from "./core";
 import { bookFrom, branchOf, hitRows, render, title, type Book } from "./pages";
 import { css, fold, type Pt } from "./flip";
 import { reveal } from "./reveal";
+import { Zoom } from "./zoom";
 
 /** Width / height of a printed page; the 3D book's text block has the same shape. */
 export const PAGE_ASPECT = 2.83 / 3.88;
@@ -54,6 +55,7 @@ export class Reader {
   private reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   private returnFocus: HTMLElement | null = null;
   private lb!: HTMLDialogElement;
+  private zm!: Zoom;
   onClose: () => void = () => {};
 
   constructor(private students: Student[], groups: BranchGroup[], private search: SearchIndex) {
@@ -69,13 +71,14 @@ export class Reader {
 <button class="hot hl" type="button" tabindex="-1" aria-hidden="true" data-act="prev"></button><button class="hot hr" type="button" tabindex="-1" aria-hidden="true" data-act="next"></button></div></div>
 <div class="sheet"></div>
 <div class="rnav"><button class="rb rnd" type="button" data-act="prev" aria-label="Previous page">${ARROW("M15 5l-7 7 7 7")}</button><span class="rpos"></span><button class="rb rnd" type="button" data-act="next" aria-label="Next page">${ARROW("M9 5l7 7-7 7")}</button></div>
-<dialog class="lb" aria-label="Photo"><img alt=""><p></p><button class="rb lbx" type="button" aria-label="Close photo">${ARROW("M6 6l12 12M18 6L6 18")}</button></dialog>`;
+<dialog class="lb" aria-label="Photo"><div class="lbf"><img alt=""></div><p></p><button class="rb lbx" type="button" aria-label="Close photo">${ARROW("M6 6l12 12M18 6L6 18")}</button></dialog>`;
     document.body.append(el);
     this.bookEl = el.querySelector(".book")!;
     this.sl = el.querySelector(".slot.l")!;
     this.sr = el.querySelector(".slot.r")!;
     this.sheet = el.querySelector(".sheet")!;
     this.lb = el.querySelector(".lb")!;
+    this.zm = new Zoom(this.lb, this.reduce);
     this.clipEl.append(this.frontEl, this.dropEl, this.backEl);
     this.turnEl.append(this.clipEl);
     this.bookEl.append(this.turnEl);
@@ -362,13 +365,7 @@ export class Reader {
     if (on) try { history.pushState({ yb: 2 }, ""); } catch {} // the back gesture returns to the card
   }
   /** Opens a photo full size; `z` is the photo or the Moments tile holding it. */
-  private zoom(z: HTMLElement) {
-    const img = z instanceof HTMLImageElement ? z : z.querySelector("img")!;
-    const big = this.lb.querySelector("img")!;
-    big.src = img.currentSrc || img.src; big.alt = img.alt;
-    this.lb.querySelector("p")!.textContent = z.querySelector("span")?.textContent ?? img.alt; // a Moments tile's own label
-    this.lb.showModal();
-  }
+  private zoom(z: HTMLElement) { this.zm.show(z); }
   private back() { if (history.state?.yb === 2) history.back(); else this.read(false); }
 
   private bind() {
@@ -399,7 +396,7 @@ export class Reader {
       const hits = inp.closest(".pg")?.querySelector(".hits");
       if (hits) hits.innerHTML = hitRows(inp.value.trim() ? this.search.find(inp.value).map((h) => h.student) : this.students, this.book.at);
     });
-    this.lb.addEventListener("click", () => this.lb.close()); // a tap anywhere closes it; Esc closes it natively
+    this.lb.addEventListener("click", () => this.zm.close()); // a tap anywhere or Esc shrinks it back into place
     addEventListener("keydown", (e) => {
       if (!this.isOpen || this.lb.open || (e.target as HTMLElement).matches?.("input")) return;
       if ((e.key === "Enter" || e.key === " ") && (e.target as HTMLElement).matches?.("[data-zoom]")) { e.preventDefault(); this.zoom(e.target as HTMLElement); return; }
@@ -409,7 +406,7 @@ export class Reader {
       else if (e.key === "Escape") this.close();
     });
     addEventListener("popstate", () => {
-      this.lb.close();
+      this.zm.shut();
       if (!this.isOpen) return;
       if (this.reading) this.read(false);
       else if (!history.state?.yb) this.close(true);

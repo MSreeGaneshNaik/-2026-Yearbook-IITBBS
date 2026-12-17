@@ -6,6 +6,7 @@ import "@fontsource/anton/latin-400.css";
 import "@fontsource/oswald/latin-500.css";
 import "./styles/site.css";
 import "./styles/reader.css";
+import "./styles/reveal.css";
 import { loadYearbook } from "./core";
 import { mountSymbols } from "./symbols";
 import { Reader, type Where } from "./reader";
@@ -28,6 +29,7 @@ const setMenu = (o: boolean) => { burger.setAttribute("aria-expanded", String(o)
 burger.addEventListener("click", () => setMenu(burger.getAttribute("aria-expanded") !== "true"));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); burger.focus(); } });
 
+if (import.meta.env.VITE_RV_PREVIEW) void import("./rvpreview");
 mountSymbols($("syms"));
 reveal();
 mountCrowd($("crowd") as HTMLCanvasElement, WASM);
