@@ -45,9 +45,15 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius
   renderer.shadowMap.autoUpdate = false; // the book only moves during its entrance: shadows render again only then, or when it hides or shows
   const aniso = renderer.capabilities.getMaxAnisotropy();
+  // software WebGL (no GPU, e.g. SwiftShader or llvmpipe): every frame costs hundreds of ms of CPU, so draw as few as possible
+  const gl = renderer.getContext(), dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  const soft = /swiftshader|llvmpipe|software|basic render/i.test(String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : ""));
+  if (soft) renderer.shadowMap.enabled = false; // the shadow pass and its soft filter double the CPU cost of a frame
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const room = new RoomEnvironment();
+  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  room.dispose();
   pmrem.dispose();
   scene.environmentIntensity = 0.6;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -197,7 +203,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   let rise = -2, drop = 0; // rise: -2 waiting for the loader (book hidden), -1 in place, else the start time
   function intro() {
     if (rise !== -2) return;
-    if (reduce || !visible) { settle(); kick(); return; }
+    if (reduce || still || !visible) { settle(); kick(); return; }
     drop = BH / 2 - scrollY0 + viewH / 2 + 0.5; // the cover's top edge starts just under the bottom of the screen
     rise = performance.now() + 120;
     kick();
@@ -230,22 +236,24 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   });
 
   // ---------- loop: renders only when something changed, steps quality down to hold 60fps ----------
-  let built = false, visible = true, running = false, dirty = true, last = 0, time = 0, slow = 0, frames = 0, acc = 0;
+  let built = false, visible = true, running = false, dirty = true, last = 0, time = 0, slow = 0, frames = 0, acc = 0, still = soft;
   function kick() { if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
   function tick(now: number) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
     follow();
     if (rise !== -1) entrance(now);
     camera.position.set(0, scrollY0, scrollZ);
-    const a = reader.isOpen && now > veil ? 0 : mistA, mist = a > 0.005 && !reduce; // nothing moves behind an open book
+    const a = reader.isOpen && now > veil ? 0 : mistA, mist = a > 0.005 && !reduce && !still && rise !== -2; // nothing moves behind an open book, or before the loader hands over
     if (mist) time += dt;
     for (const s of smokes) { s.material.uniforms.uTime.value = time; s.material.uniforms.uOpacity.value = a; s.visible = a > 0.005; }
     if (dirty || mist) { renderer.render(scene, camera); dirty = false; }
     // adaptive resolution: frames over budget step the pixel ratio down, never below 1
-    acc += dt; frames++;
+    acc += raw; frames++;
+    // a machine that can't draw the mist in time even at pixel ratio 1 (no GPU): the mist stays in the picture but stops moving
+    if (mist && frames === 8 && dpr <= 1 && acc / frames > 0.05) { still = true; dirty = true; }
     if (frames === 30) { if (acc / frames > 0.0185 && dpr > 1) { slow++; if (slow > 1) { dpr = Math.max(1, dpr - 0.25); resize(); slow = 0; } } else slow = 0; acc = 0; frames = 0; }
     // keep ticking only while something moves; scroll, resize and clicks wake the loop again
-    if ((mist || rise >= 0) && visible && !document.hidden) requestAnimationFrame(tick);
+    if ((mist || rise >= 0 || dirty) && visible && !document.hidden) requestAnimationFrame(tick);
     else running = false;
   }
   addEventListener("scroll", kick, { passive: true });
@@ -256,7 +264,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   resize(); follow();
   await build();
   renderer.shadowMap.needsUpdate = true;
-  renderer.compile(scene, camera);
+  await renderer.compileAsync(scene, camera);
   built = true; dirty = true;
   canvas.classList.add("on"); $("load").style.opacity = "0";
   kick();
