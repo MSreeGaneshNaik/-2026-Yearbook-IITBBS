@@ -127,6 +127,7 @@ test("loader: reads the bundled file from its own origin, sorted, B.Tech and Dua
   // within a branch B.Tech comes before Dual Degree, whatever the names
   assert.deepEqual(yb.students.map((s) => s.id), ["a", "d", "z"]);
   assert.equal(calls.length, 1); assert.equal(calls[0][1]?.credentials, "same-origin");
+  assert.equal(calls[0][1]?.cache, "no-cache", "a fresh deploy must show on the next load");
   await assert.rejects(loadYearbook("/x", async () => new Response("", { status: 404 })), /snapshot 404/);
 });
 

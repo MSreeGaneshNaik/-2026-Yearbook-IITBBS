@@ -18,9 +18,12 @@ export function buildYearbook(raw: unknown): Snapshot {
   return { students, groups: groupByBranch(students), search: createIndex(students) };
 }
 
-/** Loads the bundled snapshot from the site's own origin. */
+/**
+ * Loads the bundled snapshot from the site's own origin. GitHub Pages lets browsers reuse a file for 10 minutes, so a
+ * just-deployed profile change stayed hidden; "no-cache" asks the server every load (a cheap 304 when nothing changed).
+ */
 export async function loadYearbook(snapshotUrl: string, f: Fetch = (u, i) => fetch(u, i)) {
-  const r = await f(snapshotUrl, { credentials: "same-origin" });
+  const r = await f(snapshotUrl, { credentials: "same-origin", cache: "no-cache" });
   if (!r.ok) throw new Error(`snapshot ${r.status}`);
   return buildYearbook(await r.json());
 }
