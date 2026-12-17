@@ -4,6 +4,7 @@ import "@fontsource/unbounded/latin-300.css";
 import "@fontsource/unbounded/latin-400.css";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/oswald/latin-500.css";
+import "@fontsource/caveat-brush/latin-400.css";
 import "./styles/site.css";
 import "./styles/reader.css";
 import "./styles/reveal.css";
@@ -14,7 +15,6 @@ import { reveal } from "./reveal";
 import { mountCrowd } from "./crowd";
 import { mountLoader } from "./loader";
 
-const WASM = new URL("physics.wasm", document.baseURI).href;
 const $ = (id: string) => document.getElementById(id)!;
 
 // loading screen first: the emblem assembles while data, fonts and the 3D book load
@@ -31,7 +31,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.co
 
 mountSymbols($("syms"));
 reveal();
-mountCrowd($("crowd") as HTMLCanvasElement, WASM);
+void mountCrowd($("crowd") as HTMLCanvasElement, $("crowd-now"));
 
 // the book's faces load before any page shows, so text never swaps size or shape in front of the reader
 const FONTS = ["300 16px Unbounded", "400 16px Unbounded", '400 16px "Inter Variable"', '600 16px "Inter Variable"', "400 16px Anton", "500 16px Oswald"];

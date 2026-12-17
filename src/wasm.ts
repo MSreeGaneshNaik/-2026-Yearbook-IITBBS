@@ -1,20 +1,15 @@
 // Loads the Rust core (physics/src/lib.rs, built to physics.wasm). If WebAssembly can't start (a very old
-// browser or a strict sandbox), `plain` stands in: foil on flat leather and no crowd, so the page still works.
+// browser or a strict sandbox), `plain` stands in: foil on flat leather, so the page still works.
 
 export interface Core {
   /** Colour, ORM and normal maps for a leather surface: w*h*12 bytes, three RGBA images, rows bottom-up. */
   surface(w: number, h: number, foil: Uint8Array | null, groove: number, leather: number, strength: number, seed: number): Uint8Array;
-  crowdReset(width: number, height: number, peep: number, aspect: number, sprites: number, seed: number): number;
-  /** Steps the crowd; returns rows of [x, top, w, h, sprite, facing], back to front. */
-  crowdStep(dt: number): Float32Array;
 }
 
 interface Exports {
   memory: WebAssembly.Memory;
   alloc(n: number): number; dealloc(p: number, n: number): void;
   surface(w: number, h: number, foil: number, groove: number, leather: number, strength: number, seed: number, out: number): void;
-  crowd_reset(w: number, h: number, peep: number, aspect: number, sprites: number, seed: number): number;
-  crowd_step(dt: number): number; crowd_out(): number;
 }
 
 let core: Promise<Core> | null = null;
@@ -34,12 +29,10 @@ async function fromWasm(url: string): Promise<Core> {
       x.dealloc(op, n); if (foil) x.dealloc(fp, foil.length);
       return out;
     },
-    crowdReset: (...a) => x.crowd_reset(...a),
-    crowdStep(dt) { const n = x.crowd_step(dt); return new Float32Array(x.memory.buffer, x.crowd_out(), n * 6); },
   };
 }
 
-// shortcut: no grain and no walking crowd without WebAssembly, fine while every current browser runs it.
+// shortcut: no grain without WebAssembly, fine while every current browser runs it.
 const plain: Core = {
   surface(w, h, foil, _groove, leather) {
     const n = w * h, o = new Uint8Array(n * 12), L = [(leather >> 16) & 255, (leather >> 8) & 255, leather & 255], F = [238, 214, 168];
@@ -52,6 +45,4 @@ const plain: Core = {
     }
     return o;
   },
-  crowdReset: () => 0,
-  crowdStep: () => new Float32Array(0),
 };
