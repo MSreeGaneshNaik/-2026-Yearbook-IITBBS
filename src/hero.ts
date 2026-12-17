@@ -264,7 +264,16 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
   resize(); follow();
   await build();
   renderer.shadowMap.needsUpdate = true;
-  await renderer.compileAsync(scene, camera);
+  // startup work in small slices instead of one long freeze: one texture upload, then one shader program, per frame
+  const yieldFrame = () => new Promise((ok) => requestAnimationFrame(ok));
+  const tex = new Set<THREE.Texture>(), meshes: THREE.Mesh[] = [];
+  scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    meshes.push(o);
+    for (const m of [o.material].flat()) for (const v of Object.values(m)) if (v instanceof THREE.Texture) tex.add(v);
+  });
+  for (const t of tex) { renderer.initTexture(t); await yieldFrame(); }
+  for (const m of meshes) { await renderer.compileAsync(m, camera, scene); await yieldFrame(); }
   built = true; dirty = true;
   canvas.classList.add("on"); $("load").style.opacity = "0";
   kick();

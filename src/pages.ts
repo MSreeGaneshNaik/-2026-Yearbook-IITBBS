@@ -2,7 +2,7 @@
 import { SHORT, VISIBLE_ANSWERS, type Net, type Student, type BranchGroup } from "./core";
 import { ICON } from "./icons";
 
-export const BRANCH: Record<string, { key: string; name: string; short: string }> = {
+const BRANCH: Record<string, { key: string; name: string; short: string }> = {
   "Computer Science": { key: "cse", name: "Computer Science and Engineering", short: "CSE" },
   "Electronics and Communication": { key: "ece", name: "Electronics and Communication Engineering", short: "ECE" },
   "Electrical": { key: "ee", name: "Electrical Engineering", short: "EE" },
@@ -37,7 +37,7 @@ export function bookFrom(groups: BranchGroup[]): Book {
 }
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-export const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
 const sym = (key: string) => `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[key]}</svg>`;
 const YEARBOOK = "YEARBOOK 2026. ".repeat(8);
 /** Endpaper diamonds on a 100 x 137 page: two families of 45° lines, 3.4 units apart. */
