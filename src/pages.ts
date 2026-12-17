@@ -61,12 +61,13 @@ export function hitRows(list: Student[], at: Map<string, number>) {
 }
 
 const MOMENTS = ["Group photo", "Group photo", "An image to remember forever"];
-const NETS: [Net, string][] = [["instagram", "Instagram"], ["linkedin", "LinkedIn"], ["github", "GitHub"], ["x", "X"], ["facebook", "Facebook"], ["phone", "Phone"]];
-/** "Find me online": one link chip per network; the phone number is shown as written and dials on tap. */
+const NETS: [Net, string][] = [["instagram", "Instagram"], ["linkedin", "LinkedIn"], ["github", "GitHub"], ["x", "X"], ["facebook", "Facebook"], ["phone", "Phone"], ["email", "Gmail"]];
+/** "Find me online": one link chip per network; the phone number dials on tap, the Gmail address opens a new mail. */
 function nets(s: Student) {
   const l = s.links ?? {};
   const chips = NETS.filter(([k]) => l[k]).map(([k, label]) => k === "phone"
     ? `<a class="nchip" href="tel:${esc(l.phone)}">${esc(l.phone!.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2"))}</a>`
+    : k === "email" ? `<a class="nchip" href="mailto:${esc(l.email)}">${esc(l.email)}</a>`
     : `<a class="nchip" href="${esc(l[k])}" target="_blank" rel="noopener noreferrer">${label}</a>`).join("");
   return chips ? `<section class="card rv net"><h3 class="q"><i></i>Find me online</h3><div class="chips">${chips}</div></section>` : "";
 }

@@ -5,7 +5,7 @@ export type AnswerKey =
   | "precious_memory" | "life_lesson" | "will_miss" | "best_about_batch"
   | "funny_moment" | "partners_in_crime" | "confession" | "personality_change";
 
-export type Net = "instagram" | "linkedin" | "github" | "x" | "facebook" | "phone";
+export type Net = "instagram" | "linkedin" | "github" | "x" | "facebook" | "phone" | "email";
 
 export interface Student {
   /** Stable slug for routes, e.g. "m-sree-ganesh". */
@@ -28,7 +28,7 @@ export interface Student {
   birthday?: string;
   /** Relative asset path of the passport photo. */
   passport?: string;
-  /** "Find me online". The phone number shows by Boss's choice; email addresses never do. */
+  /** "Find me online". Phone and personal Gmail show by Boss's choice (Dec 17); only in links, never in answer text. */
   links?: Partial<Record<Net, string>>;
   /** Moments photos, in order: two group photos and one to remember forever. */
   gallery?: string[];
