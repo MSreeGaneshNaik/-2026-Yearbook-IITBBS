@@ -21,7 +21,17 @@ rev="$(git rev-parse --short HEAD)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 git clone -q --depth 1 --branch gh-pages "$remote" "$tmp" 2>/dev/null || git init -q -b gh-pages "$tmp"
+# keep the previous build's hashed files one more deploy: a browser still holding the old index.html (Pages lets it
+# keep a copy for 10 minutes) asks for them, and without them the whole page fails to load
+keep="$(mktemp -d)"
+if [ -f "$tmp/sw.js" ]; then
+  for f in $(grep -o 'assets/[^"]*' "$tmp/sw.js" | sort -u); do
+    [ -f "$tmp/$f" ] && mkdir -p "$keep/$(dirname "$f")" && cp "$tmp/$f" "$keep/$f"
+  done
+fi
 find "$tmp" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+cp -r "$keep/." "$tmp"
+rm -rf "$keep"
 cp -r dist/. "$tmp"
 touch "$tmp/.nojekyll"   # serve files as-is, no Jekyll
 cd "$tmp"
