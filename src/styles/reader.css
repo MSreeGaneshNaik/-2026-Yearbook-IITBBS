@@ -228,6 +228,21 @@ img.pp{height:26cqw;min-height:0;padding:0;border:0;object-fit:cover;object-posi
 .nchip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font:500 clamp(12px,2.5cqw,14px) var(--sans);color:var(--ink);text-decoration:none;max-width:100%;overflow-wrap:anywhere;
   background:#fff;border:1px solid rgb(23 23 26 / .1);transition:background .3s}
 .nchip:hover{background:#f3ede2}
+/* Radium logos: a vivid brand colour, a soft top sheen and a faint glow in the same colour that brightens on hover. */
+.nchip{gap:8px;padding-left:5px}
+.nchip .logo{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(120% 85% at 32% 6%,rgb(255 255 255 / .55),rgb(255 255 255 / 0) 52%),var(--lg);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .3),inset 0 -2px 4px rgb(0 0 0 / .16),0 0 9px -1px var(--gl),0 1px 2px rgb(0 0 0 / .14);transition:box-shadow .3s}
+.nchip:hover .logo,.nchip:focus-visible .logo{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .38),inset 0 -2px 4px rgb(0 0 0 / .16),0 0 15px 1px var(--gl),0 1px 2px rgb(0 0 0 / .14)}
+.nchip .logo svg{width:14px;height:14px;fill:currentColor}
+.n-instagram .logo svg,.n-github .logo svg{width:15px;height:15px}
+.n-instagram{--lg:linear-gradient(40deg,#ffc21a,#ff6a1f 38%,#ff2a4f 72%,#ff2e86);--gl:rgb(255 70 60 / .7)}
+.n-facebook{--lg:linear-gradient(160deg,#4cb6ff,#0866ff);--gl:rgb(30 130 255 / .7)}
+.n-linkedin{--lg:linear-gradient(160deg,#36c5ff,#0a7ae0);--gl:rgb(20 160 255 / .7)}
+.n-x{--lg:linear-gradient(160deg,#4a4a52,#0b0b0d);--gl:rgb(20 20 24 / .45)}
+.n-github{--lg:linear-gradient(160deg,#4a525c,#14181d);--gl:rgb(30 38 48 / .45)}
+.n-phone{--lg:linear-gradient(160deg,#4dff98,#0cc45c);--gl:rgb(20 230 110 / .7)}
+.n-email{--lg:linear-gradient(160deg,#ff7a55,#ff2e1f 55%,#e3190e);--gl:rgb(255 46 31 / .7)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .meta dl{flex:1;margin:0;display:grid;align-content:center}
 .meta dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;padding:1.3cqw 0;border-bottom:1px solid rgb(23 23 26 / .08)}

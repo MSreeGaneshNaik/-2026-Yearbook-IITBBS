@@ -162,7 +162,17 @@ test("pages: a form student's Gmail is a mailto chip in Find me online", () => {
   const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
   const book = bookFrom(yb.groups), s = yb.students.find((x) => x.links?.email)!;
   const html = book.pages.map((_, i) => render(book, i, yb.students)).join("");
-  assert.ok(html.includes(`<a class="nchip" href="mailto:${s.links!.email}">${s.links!.email}</a>`));
+  assert.match(html, new RegExp(`<a class="nchip n-email" href="mailto:${s.links!.email.replace(/\./g, "\\.")}"><span class="logo"><svg[^>]*><path d="[^"]+"/></svg></span>${s.links!.email.replace(/\./g, "\\.")}</a>`));
+});
+
+test("pages: every Find me online chip carries its network's inline vector logo, never an image", () => {
+  const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
+  const book = bookFrom(yb.groups);
+  const html = book.pages.map((_, i) => render(book, i, yb.students)).join("");
+  const chips = html.match(/<a class="nchip[^>]*>.*?<\/a>/g) ?? [];
+  assert.ok(chips.length > 0);
+  for (const c of chips) assert.match(c, /^<a class="nchip n-(instagram|linkedin|github|x|facebook|phone|email)"[^>]*><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M[^"]+"\/><\/svg><\/span>/);
+  assert.ok(!chips.some((c) => c.includes("<img")));
 });
 
 test("pages: nothing inside a page reuses a page-type class (a .toc list once stretched the whole Contents page)", () => {
