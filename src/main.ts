@@ -59,3 +59,6 @@ if (hero) open = hero.open;
 else { $("load").remove(); $("go").classList.add("on"); }
 // the loader hands over: its emblem flies into the header while the page reveals, and the book rises into place
 void loader.done().then(() => { hero?.intro(); void fonts.then(() => reader.warm()); });
+
+// repeat visits: keep the hashed build files in a service worker cache (GitHub Pages caches everything for only 10 minutes)
+if (import.meta.env.PROD && "serviceWorker" in navigator) void navigator.serviceWorker.register("sw.js").catch(() => {});
