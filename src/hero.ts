@@ -208,7 +208,24 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     rise = performance.now() + 120;
     kick();
   }
-  function settle() { rise = -1; book.visible = true; book.position.y = 0; book.rotation.y = 0; renderer.shadowMap.needsUpdate = dirty = true; }
+  function settle() { rise = -1; book.visible = true; book.position.y = 0; book.rotation.set(0, 0, 0); floatT = 0; renderer.shadowMap.needsUpdate = dirty = true; }
+
+  // ---------- idle float: once in place, the book breathes a few px up and down with a hint of nod. Front-on, 1:1 scroll kept ----------
+  const FLOAT_PX = 5, FLOAT_S = 6.5, NOD = 0.006, SWAY = 0.003; // amplitude in screen px, period in seconds, tilts in radians
+  const keyY = key.position.y;
+  let floatT = 0;
+  function float(dt: number) {
+    floatT += dt;
+    const w = (Math.PI * 2) / FLOAT_S, ease = smooth(0, 1.5, floatT); // fades in, so the landing never jerks
+    const y = ease * Math.sin(w * floatT) * FLOAT_PX * (viewH / vh);
+    book.position.y = y;
+    book.rotation.x = ease * NOD * Math.sin(w * floatT - 0.9);
+    book.rotation.z = ease * SWAY * Math.sin(w * 0.5 * floatT);
+    // the key light rides along, so the baked self-shadow still lines up without a new shadow pass
+    key.position.y = keyY + y; key.target.position.y = y;
+    key.updateMatrixWorld(); key.target.updateMatrixWorld(); key.shadow.updateMatrices(key);
+    dirty = true;
+  }
   function entrance(now: number) {
     if (rise === -2) { book.visible = false; return; }
     const t = now - rise;
@@ -245,6 +262,8 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     camera.position.set(0, scrollY0, scrollZ);
     const a = reader.isOpen && now > veil ? 0 : mistA, mist = a > 0.005 && !reduce && !still && rise !== -2; // nothing moves behind an open book, or before the loader hands over
     if (mist) time += dt;
+    const bob = built && rise === -1 && !reduce && !still && !reader.isOpen && book.children[0]?.visible !== false;
+    if (bob) float(dt);
     for (const s of smokes) { s.material.uniforms.uTime.value = time; s.material.uniforms.uOpacity.value = a; s.visible = a > 0.005; }
     if (dirty || mist) { renderer.render(scene, camera); dirty = false; }
     // adaptive resolution: frames over budget step the pixel ratio down, never below 1
@@ -253,7 +272,7 @@ export async function mountHero(reader: Reader, emblemSvg: Promise<string>): Pro
     if (mist && frames === 8 && dpr <= 1 && acc / frames > 0.05) { still = true; dirty = true; }
     if (frames === 30) { if (acc / frames > 0.0185 && dpr > 1) { slow++; if (slow > 1) { dpr = Math.max(1, dpr - 0.25); resize(); slow = 0; } } else slow = 0; acc = 0; frames = 0; }
     // keep ticking only while something moves; scroll, resize and clicks wake the loop again
-    if ((mist || rise >= 0 || dirty) && visible && !document.hidden) requestAnimationFrame(tick);
+    if ((mist || bob || rise >= 0 || dirty) && visible && !document.hidden) requestAnimationFrame(tick);
     else running = false;
   }
   addEventListener("scroll", kick, { passive: true });
