@@ -1,0 +1,9 @@
+/* Desktop profile reveal ("Spine", Boss's pick, Dec 17): blocks slide out from the book's spine as they first come into
+   view, so the two pages mirror each other. reveal.ts adds .in and the arrival order --n, which staggers any layout.
+   Profile pages only (.pg.port, .pg.ans), transform and opacity only, so turning pages stay at 60fps. */
+@media (min-width:900px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.pg.port,.pg.ans) .rv{opacity:0;transform:translate3d(-18px,0,0);
+    transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n,0) * 60ms)}
+  :is(.slot.l,.tp.back) :is(.pg.port,.pg.ans) .rv:not(.in){transform:translate3d(18px,0,0)}
+  :is(.pg.port,.pg.ans) .rv.in{opacity:1;transform:none}
+}

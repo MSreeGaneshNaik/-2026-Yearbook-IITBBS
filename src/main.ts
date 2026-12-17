@@ -6,6 +6,7 @@ import "@fontsource/anton/latin-400.css";
 import "@fontsource/oswald/latin-500.css";
 import "./styles/site.css";
 import "./styles/reader.css";
+import "./styles/reveal.css";
 import { loadYearbook } from "./core";
 import { mountSymbols } from "./symbols";
 import { Reader, type Where } from "./reader";
