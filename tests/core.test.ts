@@ -213,3 +213,15 @@ test("data: no answer carries a printed question glued in by the OCR, and no tex
       assert.ok(!/\S@\S+\.\S/.test(String(v)), `${s.id} ${k} has an email address`);
     }
 });
+
+// ---------- footer crowd ----------
+test("crowd: every classmate in the book has a figure, and every figure is a classmate", () => {
+  const crowd = JSON.parse(readFileSync("public/data/crowd.json", "utf8")) as { lib: string[]; people: { id: string; name: string; parts: number[] }[] };
+  const book = fromSnapshot(JSON.parse(readFileSync("public/data/students.json", "utf8"))).map((s) => s.id).sort();
+  assert.deepEqual(crowd.people.map((p) => p.id).sort(), book);
+  for (const p of crowd.people) {
+    assert.ok(p.name && p.name.length <= 11, p.id);
+    assert.ok(p.parts.every((k) => k >= 0 && k < crowd.lib.length), p.id);
+  }
+  assert.ok(crowd.lib.every((f) => !/<script|on\w+=|href/i.test(f))); // parts are plain paths, nothing that runs
+});

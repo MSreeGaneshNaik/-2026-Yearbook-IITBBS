@@ -1,8 +1,6 @@
-//! The yearbook's Rust core, compiled to WebAssembly. Two jobs, both too heavy or too hot for plain JS:
-//!
-//! 1. `surface`: bakes the leather book's colour, roughness/metal and normal maps (pebble grain,
-//!    mottling, debossed foil) for the 3D cover, millions of pixels, in a worker at startup.
-//! 2. `crowd_*`: the footer's walking crowd, stepped every frame and handed to JS depth-sorted.
+//! The yearbook's Rust core, compiled to WebAssembly. One job, too heavy for plain JS:
+//! `surface` bakes the leather book's colour, roughness/metal and normal maps (pebble grain,
+//! mottling, debossed foil) for the 3D cover, millions of pixels, in a worker at startup.
 //!
 //! No dependencies and no wasm-bindgen: plain `extern "C"` exports, and JS reads results straight
 //! out of linear memory. `src/wasm.ts` mirrors every export in TypeScript for when WASM can't load.
@@ -172,84 +170,6 @@ pub unsafe extern "C" fn surface(w: usize, h: usize, foil: *const u8, groove: f3
     }
 }
 
-// ---------- footer crowd ----------
-
-const MAXW: usize = 64;
-const STRIDE: usize = 6; // x, top y, width, height, sprite, facing (1 or -1)
-
-#[derive(Clone, Copy)]
-struct Walker { x: f32, base: f32, w: f32, h: f32, v: f32, phase: f32, depth: f32, sprite: u32, dir: f32 }
-
-const IDLE: Walker = Walker { x: 0.0, base: 0.0, w: 0.0, h: 0.0, v: 0.0, phase: 0.0, depth: 0.0, sprite: 0, dir: 1.0 };
-
-struct Crowd { w: [Walker; MAXW], n: usize, width: f32, height: f32, peep: f32, aspect: f32, sprites: u32, rng: Rng, out: [f32; MAXW * STRIDE], order: [u8; MAXW] }
-
-static mut CROWD: Crowd = Crowd {
-    w: [IDLE; MAXW], n: 0, width: 800.0, height: 200.0, peep: 160.0, aspect: 0.74, sprites: 1, rng: Rng(2022),
-    out: [0.0; MAXW * STRIDE], order: [0; MAXW],
-};
-
-#[inline]
-fn crowd() -> &'static mut Crowd { unsafe { &mut *addr_of_mut!(CROWD) } }
-
-impl Crowd {
-    fn spawn(&mut self, i: usize, anywhere: bool) {
-        let r = &mut self.rng;
-        let depth = r.next();
-        let h = self.peep * (0.8 + 0.2 * depth);
-        let w = h * self.aspect;
-        let dir = if r.next() < 0.5 { 1.0 } else { -1.0 };
-        let cross = 11.0 + r.next() * 7.0; // seconds to cross the stage
-        let x = if anywhere { r.next() * (self.width + w) - w } else if dir > 0.0 { -w - r.next() * w } else { self.width + r.next() * w };
-        self.w[i] = Walker {
-            x, w, h, dir, depth,
-            base: self.height + depth * self.peep * 0.08,
-            v: (self.width + w) / cross * dir,
-            phase: r.next() * core::f32::consts::TAU,
-            sprite: (r.next() * self.sprites as f32) as u32 % self.sprites.max(1),
-        };
-    }
-}
-
-/// Starts a crowd on a `width` x `height` stage with peeps `peep` px tall. `aspect` is sprite width/height.
-/// Returns how many walkers it made.
-#[no_mangle]
-pub extern "C" fn crowd_reset(width: f32, height: f32, peep: f32, aspect: f32, sprites: u32, seed: u32) -> u32 {
-    let c = crowd();
-    c.width = width; c.height = height; c.peep = peep; c.aspect = aspect; c.sprites = sprites.max(1); c.rng = Rng(seed.max(1));
-    c.n = ((width / (peep * aspect * 0.55)) as usize).clamp(4, MAXW);
-    for i in 0..c.n { c.spawn(i, true); }
-    c.n as u32
-}
-
-/// Advances the crowd by `dt` seconds and writes it, back to front, to the buffer at `crowd_out`.
-#[no_mangle]
-pub extern "C" fn crowd_step(dt: f32) -> u32 {
-    let c = crowd();
-    let dt = dt.clamp(0.0, 0.1);
-    for i in 0..c.n {
-        let k = &mut c.w[i];
-        k.x += k.v * dt;
-        k.phase += dt * 9.0;
-        let gone = if k.dir > 0.0 { k.x > c.width } else { k.x < -k.w };
-        if gone { c.spawn(i, false); }
-    }
-    for i in 0..c.n { c.order[i] = i as u8; }
-    let ws = c.w;
-    c.order[..c.n].sort_unstable_by(|a, b| ws[*a as usize].depth.total_cmp(&ws[*b as usize].depth));
-    for (slot, &i) in c.order[..c.n].iter().enumerate() {
-        let k = &ws[i as usize];
-        let bob = k.phase.sin().abs() * k.h * 0.035;
-        let o = slot * STRIDE;
-        c.out[o..o + STRIDE].copy_from_slice(&[k.x, k.base - k.h - bob + k.h * 0.035, k.w, k.h, k.sprite as f32, k.dir]);
-    }
-    c.n as u32
-}
-
-/// Pointer to the crowd's draw list: `crowd_step()` rows of `STRIDE` f32s.
-#[no_mangle]
-pub extern "C" fn crowd_out() -> *const f32 { crowd().out.as_ptr() }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -267,16 +187,5 @@ mod tests {
         let last = (h - 1) * w * 4;
         assert_eq!(out[n + last + 2], 255);
         assert_eq!(out[n + 2], 0);
-    }
-
-    #[test]
-    fn crowd_walks_and_sorts_back_to_front() {
-        let n = crowd_reset(1200.0, 200.0, 150.0, 0.74, 105, 9) as usize;
-        assert!(n >= 4);
-        for _ in 0..600 { crowd_step(1.0 / 60.0); }
-        let c = crowd();
-        let depth: Vec<f32> = c.order[..n].iter().map(|&i| c.w[i as usize].depth).collect();
-        assert!(depth.windows(2).all(|p| p[0] <= p[1]));
-        assert!(c.out[..n * STRIDE].chunks(STRIDE).all(|r| r[4] < 105.0 && (r[5] == 1.0 || r[5] == -1.0)));
     }
 }
