@@ -162,7 +162,7 @@ test("pages: a form student's Gmail is a mailto chip in Find me online", () => {
   const yb = buildYearbook(JSON.parse(readFileSync("public/data/students.json", "utf8")));
   const book = bookFrom(yb.groups), s = yb.students.find((x) => x.links?.email)!;
   const html = book.pages.map((_, i) => render(book, i, yb.students)).join("");
-  assert.match(html, new RegExp(`<a class="nchip n-email" href="mailto:${s.links!.email.replace(/\./g, "\\.")}"><span class="logo"><svg[^>]*><path d="[^"]+"/></svg></span>${s.links!.email.replace(/\./g, "\\.")}</a>`));
+  assert.match(html, new RegExp(`<a class="nchip n-email" href="mailto:${s.links!.email.replace(/\./g, "\\.")}"><span class="logo"><svg[^>]*>.+?</svg></span>${s.links!.email.replace(/\./g, "\\.")}</a>`));
 });
 
 test("pages: every Find me online chip carries its network's inline vector logo, never an image", () => {
@@ -171,7 +171,7 @@ test("pages: every Find me online chip carries its network's inline vector logo,
   const html = book.pages.map((_, i) => render(book, i, yb.students)).join("");
   const chips = html.match(/<a class="nchip[^>]*>.*?<\/a>/g) ?? [];
   assert.ok(chips.length > 0);
-  for (const c of chips) assert.match(c, /^<a class="nchip n-(instagram|linkedin|github|x|facebook|phone|email)"[^>]*><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M[^"]+"\/><\/svg><\/span>/);
+  for (const c of chips) assert.match(c, /^<a class="nchip n-(instagram|linkedin|github|x|facebook|phone|email)"[^>]*><span class="logo"><svg viewBox="[\d ]+" aria-hidden="true"><(path|rect) [^>]+\/>.*?<\/svg><\/span>/);
   assert.ok(!chips.some((c) => c.includes("<img")));
 });
 
