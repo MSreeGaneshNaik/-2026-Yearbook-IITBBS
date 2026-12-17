@@ -38,7 +38,6 @@ const fonts = Promise.all(FONTS.map((f) => document.fonts.load(f))).catch(() => 
 
 const yb = await loadYearbook("data/students.json");
 const reader = new Reader(yb.students, yb.groups, yb.search);
-void fonts.then(() => reader.warm());
 let open = (w: Where) => { void fonts.then(() => reader.open(w)); };
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-open]");
@@ -59,4 +58,4 @@ const hero = await heroMod.then((m) => m?.mountHero(reader, emblem) ?? null).cat
 if (hero) open = hero.open;
 else { $("load").remove(); $("go").classList.add("on"); }
 // the loader hands over: its emblem flies into the header while the page reveals, and the book rises into place
-void loader.done().then(() => hero?.intro());
+void loader.done().then(() => { hero?.intro(); void fonts.then(() => reader.warm()); });

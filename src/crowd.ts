@@ -8,7 +8,7 @@ export async function mountCrowd(canvas: HTMLCanvasElement, wasmUrl: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   // the footer is far below the fold: fetch its sprite sheet only once it is near
-  const near = new Promise<void>((ok) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { rootMargin: "800px" }); io.observe(canvas); });
+  const near = new Promise<void>((ok) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { rootMargin: "200px" }); io.observe(canvas); });
   const sheet = new Image();
   const [core] = await Promise.all([loadCore(wasmUrl), near.then(() => { sheet.src = "assets/peeps.png"; return sheet.decode(); })]);
   const cw = sheet.naturalWidth / COLS, ch = sheet.naturalHeight / ROWS;
